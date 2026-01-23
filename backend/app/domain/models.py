@@ -44,10 +44,46 @@ class BingoCard(BaseModel):
 class TaskVerificationResult(BaseModel):
     square_id: int
     task: str
+    clue: Optional[str] = None  # Clue text for display (mystery element)
     is_completed: bool
     feedback: str  # General feedback about how close the activity is
     precise_clue: Optional[str] = None  # More specific clue if close but not complete
     confidence_score: Optional[float] = None  # For future LLM implementation
+
+
+class QAMessage(BaseModel):
+    """Single message in a Q&A conversation"""
+    role: str  # "ai" or "user"
+    content: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
+
+class QASession(BaseModel):
+    """Complete Q&A session for a single task"""
+    square_id: int
+    task: str
+    clue: Optional[str] = None  # Clue text for display (mystery element)
+    messages: List[QAMessage] = Field(default_factory=list)
+    is_complete: bool = False
+    started_at: datetime = Field(default_factory=datetime.utcnow)
+    completed_at: Optional[datetime] = None
+
+
+class QARequest(BaseModel):
+    """Request for user clarification on a task"""
+    square_id: int
+    task: str
+    question: str
+    question_number: int
+    max_questions: int = 5
+
+
+class QAResponse(BaseModel):
+    """User's response to a Q&A question"""
+    square_id: int
+    question: str
+    answer: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 
 class ActivitySubmission(BaseModel):
@@ -59,3 +95,4 @@ class ActivitySubmission(BaseModel):
     completed_tasks: List[int] = []  # List of square_ids that were completed
     points_earned: int = 0
     verification_results: List[TaskVerificationResult] = []  # Results for all tasks checked (includes completed, close matches, and no matches)
+    qa_sessions: List[QASession] = Field(default_factory=list)  # Q&A conversation history

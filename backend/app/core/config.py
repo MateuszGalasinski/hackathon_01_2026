@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     LLM_TIMEOUT_SECONDS: int = 120
     LLM_MAX_RETRIES: int = 3
     BINGO_CARD_SIZE: int = 5
+    
+    # Task Verification Settings
+    TASK_VERIFICATION_SERVICE: str = "mocked"  # "mocked" or "ai"
 
     model_config = SettingsConfigDict(env_file=".env", extra='ignore')
 
