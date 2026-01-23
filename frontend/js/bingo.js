@@ -52,5 +52,74 @@ function displayBingoCard(bingoCard) {
     });
 }
 
+async function regenerateBingoCard() {
+    const button = document.getElementById('regenerateButton');
+    const messageDiv = document.getElementById('regenerateMessage');
+    
+    // Disable button and show loading state
+    button.disabled = true;
+    button.textContent = 'Generating...';
+    messageDiv.style.display = 'none';
+    messageDiv.className = 'regenerate-message';
+    
+    try {
+        // Call regenerate endpoint
+        const response = await fetch(
+            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/regenerate`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+            throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+        }
+        
+        const newBingoCard = await response.json();
+        
+        // Update UI with new card
+        displayBingoCard(newBingoCard);
+        
+        // Show success message (optional, brief)
+        messageDiv.textContent = 'New bingo card generated!';
+        messageDiv.className = 'regenerate-message success';
+        messageDiv.style.display = 'block';
+        
+        // Auto-dismiss success message after 3 seconds
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 3000);
+        
+    } catch (error) {
+        console.error('Error regenerating bingo card:', error);
+        
+        // Show error message
+        messageDiv.textContent = 'Failed to regenerate bingo card. Please try again.';
+        messageDiv.className = 'regenerate-message error';
+        messageDiv.style.display = 'block';
+        
+        // Auto-dismiss error message after 5 seconds
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 5000);
+    } finally {
+        // Re-enable button
+        button.disabled = false;
+        button.textContent = 'Regenerate Bingo';
+    }
+}
+
 // Load bingo card when page loads
-document.addEventListener('DOMContentLoaded', loadBingoCard);
+document.addEventListener('DOMContentLoaded', () => {
+    loadBingoCard();
+    
+    // Attach regenerate button click handler
+    const regenerateButton = document.getElementById('regenerateButton');
+    if (regenerateButton) {
+        regenerateButton.addEventListener('click', regenerateBingoCard);
+    }
+});

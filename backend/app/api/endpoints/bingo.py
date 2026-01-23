@@ -155,3 +155,77 @@ async def generate_bingo_card(request: TaskGenerationRequest):
     except Exception as e:
         logger.error(f"Generation failed: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Bingo card generation failed. Please try again later.")
+
+
+@router.post("/users/{user_id}/bingo/{month}/regenerate", response_model=BingoCard)
+async def regenerate_bingo_card(user_id: str, month: str):
+    """Regenerate the current month's bingo card with 4 elements and replace the existing card"""
+    try:
+        # Validate user_id
+        if user_id != HARDCODED_USER_ID:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Validate month format (YYYY-MM)
+        import re
+        if not re.match(r'^\d{4}-\d{2}$', month):
+            raise HTTPException(status_code=400, detail="month must be in format YYYY-MM")
+        
+        # Validate that month is current month
+        current_month = datetime.utcnow().strftime("%Y-%m")
+        if month != current_month:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Only current month ({current_month}) can be regenerated"
+            )
+        
+        db = get_database()
+        
+        # Find and delete existing card for this user and month
+        existing_card = await db.bingo_cards.find_one({
+            "user_id": user_id,
+            "month": month
+        })
+        
+        if existing_card:
+            # Delete old card
+            await db.bingo_cards.delete_one({
+                "user_id": user_id,
+                "month": month
+            })
+            logger.info(f"Deleted existing bingo card for user {user_id}, month {month}")
+        
+        # Generate new 4-element (2x2) bingo card
+        request = TaskGenerationRequest(
+            user_id=user_id,
+            month=month,
+            card_size=2  # 2x2 grid = 4 elements
+        )
+        
+        # Generate bingo card using existing service
+        card = await generation_service.generate_bingo_card(request)
+        
+        # Save new card to database
+        card_dict = card.model_dump(exclude={"card_id"}, mode='python')
+        # Ensure datetime objects are present
+        if not card_dict.get("created_at"):
+            card_dict["created_at"] = datetime.utcnow()
+        if card.generated_at and not card_dict.get("generated_at"):
+            card_dict["generated_at"] = card.generated_at
+        result = await db.bingo_cards.insert_one(card_dict)
+        card.card_id = str(result.inserted_id)
+        
+        logger.info(f"Successfully regenerated bingo card for user {user_id}, month {month}")
+        return card
+        
+    except HTTPException:
+        # Re-raise HTTP exceptions as-is
+        raise
+    except ValidationError as e:
+        logger.error(f"Validation error during regeneration: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Invalid generation: {str(e)}")
+    except TimeoutError as e:
+        logger.error(f"Regeneration timeout: {str(e)}")
+        raise HTTPException(status_code=503, detail="Bingo card regeneration timed out. Please try again.")
+    except Exception as e:
+        logger.error(f"Regeneration failed: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Bingo card regeneration failed. Please try again later.")
