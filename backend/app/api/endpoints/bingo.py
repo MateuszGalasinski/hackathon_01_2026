@@ -1,10 +1,16 @@
 from fastapi import APIRouter, HTTPException
 from datetime import datetime
+from pydantic import ValidationError
+import logging
 
 from app.core.database import get_database
 from app.domain.models import BingoCard, BingoSquare, VisibilityState
+from app.services.bingo_generation import BingoGenerationService, TaskGenerationRequest
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
+generation_service = BingoGenerationService()
 
 # Hardcoded user for now
 HARDCODED_USER_ID = "gym_bro_001"
@@ -37,13 +43,20 @@ async def get_or_create_bingo_card(month: str) -> BingoCard:
         elif created_at is None:
             created_at = datetime.utcnow()
         
+        generated_at = card_doc.get("generated_at")
+        if generated_at and isinstance(generated_at, str):
+            generated_at = datetime.fromisoformat(generated_at)
+        
         return BingoCard(
             card_id=str(card_doc["_id"]),
             user_id=card_doc["user_id"],
             month=card_doc["month"],
             squares=squares,
             total_points=card_doc.get("total_points", 0),
-            created_at=created_at
+            summary=card_doc.get("summary"),
+            created_at=created_at,
+            generated_at=generated_at,
+            generation_metadata=card_doc.get("generation_metadata")
         )
     
     # Create new mocked 2x2 bingo card
@@ -96,3 +109,49 @@ async def get_user_info(user_id: str):
         "user_id": HARDCODED_USER_ID,
         "username": HARDCODED_USERNAME
     }
+
+
+@router.post("/bingo/generate", response_model=BingoCard)
+async def generate_bingo_card(request: TaskGenerationRequest):
+    """Generate a new bingo card using LLM"""
+    try:
+        # Validate request
+        if not request.user_id:
+            raise HTTPException(status_code=400, detail="user_id is required")
+        if not request.month:
+            raise HTTPException(status_code=400, detail="month is required")
+        
+        # Validate month format (YYYY-MM)
+        import re
+        if not re.match(r'^\d{4}-\d{2}$', request.month):
+            raise HTTPException(status_code=400, detail="month must be in format YYYY-MM")
+        
+        # Validate card_size
+        if request.card_size < 3 or request.card_size > 7:
+            raise HTTPException(status_code=400, detail="card_size must be between 3 and 7")
+        
+        # Generate bingo card
+        card = await generation_service.generate_bingo_card(request)
+        
+        # Save to database
+        db = get_database()
+        # Use model_dump with mode='python' to keep datetime objects (MongoDB compatible)
+        card_dict = card.model_dump(exclude={"card_id"}, mode='python')
+        # Ensure datetime objects are present
+        if not card_dict.get("created_at"):
+            card_dict["created_at"] = datetime.utcnow()
+        if card.generated_at and not card_dict.get("generated_at"):
+            card_dict["generated_at"] = card.generated_at
+        result = await db.bingo_cards.insert_one(card_dict)
+        card.card_id = str(result.inserted_id)
+        
+        return card
+    except ValidationError as e:
+        logger.error(f"Validation error during generation: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Invalid generation: {str(e)}")
+    except TimeoutError as e:
+        logger.error(f"Generation timeout: {str(e)}")
+        raise HTTPException(status_code=503, detail="Bingo card generation timed out. Please try again.")
+    except Exception as e:
+        logger.error(f"Generation failed: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Bingo card generation failed. Please try again later.")

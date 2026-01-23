@@ -1,0 +1,266 @@
+{
+  "card_id": "6973626b03b3a68c8b08841f",
+  "user_id": "gym_bro_001",
+  "month": "2026-01",
+  "squares": [
+    {
+      "square_id": 1,
+      "task": "Run 5km without breaks",
+      "clue": "Continuous 5K challenge",
+      "completion_criteria": "The user must complete a continuous run of at least 5 kilometers (5km) without stopping, walking, or taking breaks. The activity must be logged as running or jogging with a distance of 5km or greater, and the description must indicate no breaks were taken during the run.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 2,
+      "task": "Complete 3 sets of 10 pull-ups",
+      "clue": "Upper body strength test",
+      "completion_criteria": "The user must complete exactly 3 sets of pull-ups, with each set containing at least 10 repetitions. The activity description must indicate completion of all 3 sets, and each set must have 10 or more pull-ups. Rest periods between sets are allowed, but all sets must be completed in the same workout session.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 3,
+      "task": "Hold a 2-minute plank",
+      "clue": "Core endurance hold",
+      "completion_criteria": "The user must hold a plank position for a continuous duration of at least 2 minutes (120 seconds) in a single attempt. The activity description should clearly state a plank hold of 2 minutes or longer.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 4,
+      "task": "Complete a 45-minute yoga flow session",
+      "clue": "Flowing flexibility",
+      "completion_criteria": "The user must complete a yoga flow session with a minimum duration of 45 minutes. The activity description should specify 'yoga' and indicate a duration of 45 minutes or more, implying a continuous flow.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 5,
+      "task": "Cycle 20km in one session",
+      "clue": "Long distance cycling",
+      "completion_criteria": "The user must complete a cycling activity covering a distance of at least 20 kilometers (20km) in a single, continuous session. The activity must be logged as cycling (indoor or outdoor) with a distance of 20km or greater.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 6,
+      "task": "Perform 50 push-ups in one workout (can be broken into sets)",
+      "clue": "Total push-up count",
+      "completion_criteria": "The user must complete a total of at least 50 push-ups within a single workout session. These can be performed in multiple sets, but the cumulative count must be 50 or more. The activity description should confirm the completion of 50 or more push-ups.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 7,
+      "task": "Do 3 sets of 12 squats with weights (bodyweight if no weights)",
+      "clue": "Weighted leg power",
+      "completion_criteria": "The user must complete 3 sets of squats, with each set consisting of at least 12 repetitions. The squats should ideally be performed with weights (e.g., dumbbells, barbell), but bodyweight squats are acceptable if weights are unavailable. The activity description must confirm 3 sets of 12+ squats.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 8,
+      "task": "Attend a new group fitness class",
+      "clue": "Explore new workouts",
+      "completion_criteria": "The user must attend and participate in a group fitness class that they have not previously tried. The activity description should name the new class attended and confirm participation.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 9,
+      "task": "Complete a 30-minute HIIT session",
+      "clue": "High intensity interval",
+      "completion_criteria": "The user must complete a High-Intensity Interval Training (HIIT) session with a minimum duration of 30 minutes. The activity description should specify 'HIIT' and indicate a duration of 30 minutes or more.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 10,
+      "task": "Hold a handstand (or wall-assisted handstand) for 30 seconds",
+      "clue": "Inverted balance challenge",
+      "completion_criteria": "The user must successfully hold a handstand, either freestanding or wall-assisted, for a continuous duration of at least 30 seconds. The activity description should confirm a handstand hold of 30 seconds or longer.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 11,
+      "task": "Row 2000 meters on a rowing machine",
+      "clue": "Ergometer endurance",
+      "completion_criteria": "The user must complete a rowing activity on a rowing machine covering a distance of at least 2000 meters (2km) in a single, continuous session. The activity description must specify 'rowing' and a distance of 2000m or greater.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 12,
+      "task": "Perform 3 sets of 10 overhead presses with dumbbells",
+      "clue": "Shoulder strength focus",
+      "completion_criteria": "The user must complete 3 sets of overhead presses using dumbbells, with each set consisting of at least 10 repetitions. The activity description must confirm 3 sets of 10+ dumbbell overhead presses.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 13,
+      "task": "Stretch for 15 minutes daily for 3 consecutive days",
+      "clue": "Consistent flexibility streak",
+      "completion_criteria": "The user must perform a dedicated stretching session of at least 15 minutes each day for 3 consecutive days. The activity description should confirm 15+ minutes of stretching for three distinct, consecutive days.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 14,
+      "task": "Complete a 10km run/jog (can include walking breaks)",
+      "clue": "Longer distance run",
+      "completion_criteria": "The user must complete a running or jogging activity covering a total distance of at least 10 kilometers (10km). Walking breaks are permitted. The activity must be logged as running or jogging with a distance of 10km or greater.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 15,
+      "task": "Try a new healthy recipe and cook it",
+      "clue": "Culinary wellness exploration",
+      "completion_criteria": "The user must select and prepare a new healthy recipe that they have not cooked before. The activity description should name the new healthy recipe prepared and confirm its completion.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 16,
+      "task": "Do 3 sets of 15 lunges (each leg) with or without weights",
+      "clue": "Leg day lunge challenge",
+      "completion_criteria": "The user must complete 3 sets of lunges, with each set consisting of at least 15 repetitions per leg. Lunges can be performed with or without weights. The activity description must confirm 3 sets of 15+ lunges per leg.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 17,
+      "task": "Complete a 60-minute power walk outdoors",
+      "clue": "Brisk outdoor stroll",
+      "completion_criteria": "The user must complete an outdoor power walking session with a minimum continuous duration of 60 minutes. The activity description should specify 'power walk' or 'brisk walk' outdoors and indicate a duration of 60 minutes or more.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 18,
+      "task": "Perform 3 sets of 10 bicep curls and 10 tricep extensions",
+      "clue": "Arm definition workout",
+      "completion_criteria": "The user must complete 3 sets of bicep curls (at least 10 reps per set) and 3 sets of tricep extensions (at least 10 reps per set) within the same workout session. The activity description must confirm completion of all 6 sets (3 for biceps, 3 for triceps) with 10+ reps each.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 19,
+      "task": "Practice meditation or mindfulness for 10 minutes daily for 5 days",
+      "clue": "Mindful moments streak",
+      "completion_criteria": "The user must engage in a meditation or mindfulness practice for a minimum of 10 minutes each day for 5 consecutive days. The activity description should confirm 10+ minutes of meditation/mindfulness for five distinct, consecutive days.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 20,
+      "task": "Complete a full body circuit workout (at least 6 exercises, 3 sets each)",
+      "clue": "Total body circuit",
+      "completion_criteria": "The user must complete a full-body circuit workout consisting of at least 6 different exercises, with each exercise performed for at least 3 sets. The activity description should list the exercises performed and confirm completion of 3+ sets for each.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 21,
+      "task": "Jump rope for 10 minutes continuously",
+      "clue": "Rope skipping cardio",
+      "completion_criteria": "The user must perform jump rope activity continuously for a minimum duration of 10 minutes without stopping. The activity description should specify 'jump rope' and indicate a continuous duration of 10 minutes or more.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 22,
+      "task": "Do 3 sets of 15 glute bridges with or without resistance band",
+      "clue": "Glute activation challenge",
+      "completion_criteria": "The user must complete 3 sets of glute bridges, with each set consisting of at least 15 repetitions. A resistance band can be used but is not mandatory. The activity description must confirm 3 sets of 15+ glute bridges.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 23,
+      "task": "Complete a 30-minute active recovery session (e.g., foam rolling, light stretching)",
+      "clue": "Restorative movement",
+      "completion_criteria": "The user must complete an active recovery session, such as foam rolling, light stretching, or gentle mobility work, for a minimum continuous duration of 30 minutes. The activity description should specify the type of active recovery and indicate a duration of 30 minutes or more.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 24,
+      "task": "Run stairs for 15 minutes",
+      "clue": "Vertical cardio burst",
+      "completion_criteria": "The user must engage in running or climbing stairs for a continuous duration of at least 15 minutes. This can be on a stair climber machine or actual stairs. The activity description should specify 'stair running' or 'stair climbing' and indicate a duration of 15 minutes or more.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    },
+    {
+      "square_id": 25,
+      "task": "Learn and perform 3 new yoga poses",
+      "clue": "Yoga pose mastery",
+      "completion_criteria": "The user must learn and successfully perform at least 3 new yoga poses that they have not attempted before. The activity description should name the 3 new yoga poses learned and performed.",
+      "is_completed": false,
+      "completed_at": null,
+      "points": 10,
+      "visibility": "HIDDEN"
+    }
+  ],
+  "total_points": 0,
+  "summary": "This month's challenge is designed to elevate your fitness across multiple dimensions, focusing on a well-rounded approach to health. You'll find a strong emphasis on cardiovascular endurance, with opportunities to push your limits through various forms of cardio. Strength training is also a prominent theme, targeting both upper and lower body, as well as core stability, ensuring comprehensive muscle development. Flexibility and mobility are integrated through several tasks, encouraging consistent practice and exploration of new movements. Beyond physical exertion, this challenge subtly encourages a holistic view of wellness, even prompting a venture into the kitchen. Prepare for a diverse and engaging month that will test your physical prowess and broaden your fitness horizons.",
+  "created_at": "2026-01-23T11:58:29.964602",
+  "generated_at": "2026-01-23T11:58:29.964607",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "temperature": 0.1,
+    "generation_time_seconds": 45.16321
+  }
+}

@@ -21,6 +21,34 @@
                 "PYTHONPATH": "${workspaceFolder}/backend"
             },
             "console": "integratedTerminal"
+        },
+        {
+            "name": "Python: Test Bingo Generation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/backend/test_bingo_generation.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/backend"
+            },
+            "justMyCode": true,
+            "args": []
+        },
+        {
+            "name": "Python: Test Bingo Generation (All Profiles)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/backend/test_bingo_generation.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/backend"
+            },
+            "justMyCode": true,
+            "args": [
+                "--all-profiles"
+            ]
         }
     ]
 }
