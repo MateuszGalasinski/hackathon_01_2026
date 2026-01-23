@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - Hidden Gym Bingo</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Hidden Gym Bingo</h1>
+        <p>Profile Settings</p>
+    </header>
+    <main>
+        <div class="profile-container">
+            <h2>Sport Profile</h2>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="sportProfile">Describe your typical fitness activities:</label>
+                    <textarea 
+                        id="sportProfile" 
+                        name="sportProfile" 
+                        rows="6" 
+                        maxlength="400"
+                        placeholder="Describe your typical fitness activities (e.g., 'I do jogging in the morning, usually 5-10km runs')"
+                    ></textarea>
+                    <div class="character-count">
+                        <span id="characterCount">0</span>/400 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="explorationRate">Exploration Rate</label>
+                    <p class="help-text">How different from your usual activities should the bingo cards be?</p>
+                    <div class="slider-container">
+                        <input 
+                            type="range" 
+                            id="explorationRate" 
+                            name="explorationRate" 
+                            min="0" 
+                            max="100" 
+                            value="50"
+                            step="1"
+                        >
+                        <div class="slider-labels">
+                            <span>0%</span>
+                            <span id="explorationRateValue">50%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <p class="exploration-description" id="explorationDescription">
+                        At 50%, 2 out of 4 tasks will be related to your profile, and 2 will be different.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="saveButton" class="nav-button">Save Profile</button>
+                    <a href="/" class="nav-button secondary">← Back to Home</a>
+                </div>
+
+                <div id="message" class="message" style="display: none;"></div>
+            </form>
+        </div>
+    </main>
+    <script src="/static/js/profile.js"></script>
+</body>
+</html>

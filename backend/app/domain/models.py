@@ -14,8 +14,11 @@ class User(BaseModel):
     user_id: str
     username: str
     fitness_preferences: dict = Field(default_factory=dict)
+    sport_profile: Optional[str] = None  # Max 400 characters
+    exploration_rate: float = Field(default=50.0, ge=0.0, le=100.0)  # 0-100%
     total_points: int = 0
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: Optional[datetime] = None
 
 
 class BingoSquare(BaseModel):

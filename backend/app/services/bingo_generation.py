@@ -26,6 +26,8 @@ class TaskGenerationRequest(BaseModel):
     month: str
     card_size: int = 5
     user_profile: Optional[Dict] = None
+    sport_profile: Optional[str] = None  # Max 400 characters
+    exploration_rate: float = 50.0  # 0-100%
 
 
 class GeneratedTask(BaseModel):
@@ -168,11 +170,39 @@ Return your response as valid JSON with the following structure:
 - Preferences: {', '.join(preferences) if isinstance(preferences, list) else preferences}
 - Constraints: {', '.join(constraints) if isinstance(constraints, list) else constraints}"""
         
+        # Add sport profile and exploration rate if provided
+        exploration_section = ""
+        if request.sport_profile and request.sport_profile.strip():
+            # Sanitize sport profile
+            sanitized_sport_profile = self._sanitize_user_input({"sport_profile": request.sport_profile}).get("sport_profile", "")
+            if sanitized_sport_profile and sanitized_sport_profile.strip():
+                # Calculate task distribution based on exploration rate
+                total_tasks = request.card_size * request.card_size
+                exploration_rate = request.exploration_rate
+                related_percentage = 100.0 - exploration_rate
+                related_count = round((related_percentage / 100.0) * total_tasks)
+                exploration_count = total_tasks - related_count
+                
+                exploration_section = f"""
+
+=== EXPLORATION RATE ===
+The user has set an exploration rate of {exploration_rate}%.
+This means:
+- {related_percentage}% of tasks ({related_count} out of {total_tasks}) should be closely related to the user's sport profile: "{sanitized_sport_profile}"
+- {exploration_rate}% of tasks ({exploration_count} out of {total_tasks}) should be different/unrelated to the user's typical activities
+
+Related tasks should align with the user's described activities (e.g., if user does "jogging in the morning", related tasks could be running, cardio, endurance activities).
+Unrelated tasks should explore different fitness domains (e.g., if user does running, unrelated tasks could be strength training, yoga, swimming, etc.)."""
+        
         # Format the system prompt with card size and user context
         prompt = self.system_prompt_template.format(
             card_size=request.card_size * request.card_size,
             user_context=user_context
         )
+        
+        # Append exploration section if sport profile exists
+        if exploration_section:
+            prompt += exploration_section
         
         return prompt
     

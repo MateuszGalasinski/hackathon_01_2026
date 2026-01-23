@@ -6,11 +6,13 @@ import logging
 from app.core.database import get_database
 from app.domain.models import BingoCard, BingoSquare, VisibilityState
 from app.services.bingo_generation import BingoGenerationService, TaskGenerationRequest
+from app.services.user_profile import UserProfileService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 generation_service = BingoGenerationService()
+profile_service = UserProfileService()
 
 # Hardcoded user for now
 HARDCODED_USER_ID = "gym_bro_001"
@@ -130,6 +132,20 @@ async def generate_bingo_card(request: TaskGenerationRequest):
         if request.card_size < 3 or request.card_size > 7:
             raise HTTPException(status_code=400, detail="card_size must be between 3 and 7")
         
+        # Fetch user profile to use in generation (if not explicitly provided in request)
+        # Note: TaskGenerationRequest defaults mean we can't distinguish "not provided" from "default",
+        # so we always fetch profile and use it if available
+        try:
+            profile = await profile_service.get_profile(request.user_id)
+            # Use profile data if not explicitly set in request (sport_profile defaults to None)
+            if request.sport_profile is None:
+                request.sport_profile = profile.get("sport_profile")
+            # Always use profile exploration_rate if available (overrides default)
+            request.exploration_rate = profile.get("exploration_rate", 50.0)
+        except HTTPException:
+            # User not found or no profile - use defaults from TaskGenerationRequest
+            pass
+        
         # Generate bingo card
         card = await generation_service.generate_bingo_card(request)
         
@@ -194,11 +210,24 @@ async def regenerate_bingo_card(user_id: str, month: str):
             })
             logger.info(f"Deleted existing bingo card for user {user_id}, month {month}")
         
+        # Fetch user profile
+        sport_profile = None
+        exploration_rate = 50.0
+        try:
+            profile = await profile_service.get_profile(user_id)
+            sport_profile = profile.get("sport_profile")
+            exploration_rate = profile.get("exploration_rate", 50.0)
+        except HTTPException:
+            # User not found or no profile - use defaults
+            pass
+        
         # Generate new 4-element (2x2) bingo card
         request = TaskGenerationRequest(
             user_id=user_id,
             month=month,
-            card_size=2  # 2x2 grid = 4 elements
+            card_size=2,  # 2x2 grid = 4 elements
+            sport_profile=sport_profile,
+            exploration_rate=exploration_rate
         )
         
         # Generate bingo card using existing service
