@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Activity - Hidden Gym Bingo</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Hidden Gym Bingo</h1>
+        <p id="userInfo">Welcome, <span id="username">Loading...</span>!</p>
+    </header>
+    <main>
+        <div class="activity-submission-container">
+            <h2>Submit Activity</h2>
+            <p class="submission-description">Describe your workout activity to see if it completes any tasks on your bingo card.</p>
+            <form id="activitySubmissionForm">
+                <label for="activityDescription">Activity Description</label>
+                <textarea 
+                    id="activityDescription" 
+                    name="description" 
+                    rows="6" 
+                    placeholder="Describe your workout activity (e.g., 'I ran 5km today')"
+                    required
+                ></textarea>
+                <div class="word-counter">
+                    <span id="wordCount">0</span> / 300 words
+                </div>
+                <button type="submit" id="submitActivityBtn">Submit Activity</button>
+            </form>
+            <div id="feedbackArea" class="feedback-area" style="display: none;">
+                <!-- Feedback will be inserted here -->
+            </div>
+            <div id="errorArea" class="error-area" style="display: none;">
+                <!-- Errors will be inserted here -->
+            </div>
+            <div class="navigation-links">
+                <a href="/" class="nav-button">← Back to Bingo Card</a>
+            </div>
+        </div>
+    </main>
+    <script src="/static/js/submit.js"></script>
+</body>
+</html>

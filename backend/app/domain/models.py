@@ -39,3 +39,23 @@ class BingoCard(BaseModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     generated_at: Optional[datetime] = None  # Timestamp of LLM generation
     generation_metadata: Optional[dict] = None  # LLM model, parameters, generation time
+
+
+class TaskVerificationResult(BaseModel):
+    square_id: int
+    task: str
+    is_completed: bool
+    feedback: str  # General feedback about how close the activity is
+    precise_clue: Optional[str] = None  # More specific clue if close but not complete
+    confidence_score: Optional[float] = None  # For future LLM implementation
+
+
+class ActivitySubmission(BaseModel):
+    activity_id: Optional[str] = None
+    user_id: str
+    description: str  # Max 300 words
+    activity_date: datetime  # Automatically set to current day (UTC, date only, time set to 00:00:00)
+    submitted_at: datetime = Field(default_factory=datetime.utcnow)  # UTC timestamp
+    completed_tasks: List[int] = []  # List of square_ids that were completed
+    points_earned: int = 0
+    verification_results: List[TaskVerificationResult] = []  # Results for all tasks checked (includes completed, close matches, and no matches)
