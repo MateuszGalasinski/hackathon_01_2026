@@ -42,11 +42,21 @@ function displayBingoCard(bingoCard) {
             squareElement.classList.add('completed');
         }
 
+        // Get clue count
+        const clueCount = square.purchased_clues ? square.purchased_clues.length : 0;
+        const clueBadge = clueCount > 0 ? `<div class="clue-badge">${clueCount} clue${clueCount !== 1 ? 's' : ''}</div>` : '';
+
         squareElement.innerHTML = `
             <div class="square-id">#${square.square_id}</div>
             <div class="square-content">${square.clue || '?'}</div>
             <div class="square-points">${square.points} pts</div>
+            ${clueBadge}
         `;
+
+        // Add click handler to open task modal
+        squareElement.addEventListener('click', () => {
+            openTaskModal(square.square_id);
+        });
 
         grid.appendChild(squareElement);
     });
@@ -113,6 +123,190 @@ async function regenerateBingoCard() {
     }
 }
 
+// Task Modal Functions
+let currentSquareId = null;
+
+async function openTaskModal(squareId) {
+    currentSquareId = squareId;
+    const modal = document.getElementById('taskModal');
+    if (!modal) {
+        console.error('Task modal not found');
+        return;
+    }
+    
+    modal.style.display = 'block';
+    await loadTaskClues(squareId);
+}
+
+function closeTaskModal() {
+    const modal = document.getElementById('taskModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    currentSquareId = null;
+}
+
+async function loadTaskClues(squareId) {
+    const cluesList = document.getElementById('cluesList');
+    const freeClueBtn = document.getElementById('freeClueBtn');
+    const purchaseClueBtn = document.getElementById('purchaseClueBtn');
+    const userPointsDisplay = document.getElementById('userPointsDisplay');
+    const clueCountDisplay = document.getElementById('clueCountDisplay');
+    
+    // Show loading state
+    cluesList.innerHTML = '<li class="loading">Loading clues...</li>';
+    freeClueBtn.disabled = true;
+    purchaseClueBtn.disabled = true;
+    
+    try {
+        const response = await fetch(
+            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${squareId}/clues`
+        );
+        
+        if (!response.ok) {
+            throw new Error('Failed to load clues');
+        }
+        
+        const data = await response.json();
+        
+        // Update clue list
+        if (data.clues && data.clues.length > 0) {
+            cluesList.innerHTML = data.clues.map((clue, index) => 
+                `<li class="clue-item">${index + 1}. ${clue}</li>`
+            ).join('');
+        } else {
+            cluesList.innerHTML = '<li class="empty-state">No clues yet. Claim your free daily clue or purchase one to get started!</li>';
+        }
+        
+        // Update clue count
+        clueCountDisplay.textContent = `${data.clue_count}/${MAX_CLUES_PER_TASK} clues`;
+        
+        // Update user points
+        userPointsDisplay.textContent = data.user_points;
+        
+        // Update button states
+        freeClueBtn.disabled = !data.can_claim_free || data.clue_count >= MAX_CLUES_PER_TASK;
+        if (!data.can_claim_free) {
+            freeClueBtn.textContent = data.next_free_clue_available 
+                ? `Available ${new Date(data.next_free_clue_available).toLocaleDateString()}`
+                : 'Claimed today';
+        } else {
+            freeClueBtn.textContent = 'Get Free Clue';
+        }
+        
+        purchaseClueBtn.disabled = !data.can_purchase;
+        if (!data.can_purchase) {
+            if (data.clue_count >= MAX_CLUES_PER_TASK) {
+                purchaseClueBtn.textContent = 'Maximum reached';
+            } else if (data.user_points < CLUE_PRICE) {
+                purchaseClueBtn.textContent = `Need ${CLUE_PRICE} points`;
+            }
+        } else {
+            purchaseClueBtn.textContent = `Buy Clue (${CLUE_PRICE} points)`;
+        }
+        
+    } catch (error) {
+        console.error('Error loading clues:', error);
+        cluesList.innerHTML = '<li class="error">Failed to load clues. Please try again.</li>';
+    }
+}
+
+async function claimFreeClue() {
+    if (!currentSquareId) return;
+    
+    const freeClueBtn = document.getElementById('freeClueBtn');
+    const originalText = freeClueBtn.textContent;
+    freeClueBtn.disabled = true;
+    freeClueBtn.textContent = 'Generating...';
+    
+    try {
+        const response = await fetch(
+            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/free`,
+            { method: 'POST' }
+        );
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+            throw new Error(errorData.detail || 'Failed to claim free clue');
+        }
+        
+        const data = await response.json();
+        
+        // Reload clues to show new clue
+        await loadTaskClues(currentSquareId);
+        
+        // Reload bingo card to update clue count badge
+        await loadBingoCard();
+        
+        // Show success message
+        showModalMessage('Free clue claimed successfully!', 'success');
+        
+    } catch (error) {
+        console.error('Error claiming free clue:', error);
+        showModalMessage(error.message || 'Failed to claim free clue. Please try again.', 'error');
+        freeClueBtn.textContent = originalText;
+    } finally {
+        // Button state will be updated by loadTaskClues
+    }
+}
+
+async function purchaseClue() {
+    if (!currentSquareId) return;
+    
+    const purchaseClueBtn = document.getElementById('purchaseClueBtn');
+    const originalText = purchaseClueBtn.textContent;
+    purchaseClueBtn.disabled = true;
+    purchaseClueBtn.textContent = 'Purchasing...';
+    
+    try {
+        const response = await fetch(
+            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/purchase`,
+            { method: 'POST' }
+        );
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+            throw new Error(errorData.detail || 'Failed to purchase clue');
+        }
+        
+        const data = await response.json();
+        
+        // Reload clues to show new clue
+        await loadTaskClues(currentSquareId);
+        
+        // Reload bingo card to update clue count badge
+        await loadBingoCard();
+        
+        // Show success message
+        showModalMessage(`Clue purchased! ${data.points_remaining} points remaining.`, 'success');
+        
+    } catch (error) {
+        console.error('Error purchasing clue:', error);
+        showModalMessage(error.message || 'Failed to purchase clue. Please try again.', 'error');
+        purchaseClueBtn.textContent = originalText;
+    } finally {
+        // Button state will be updated by loadTaskClues
+    }
+}
+
+function showModalMessage(message, type) {
+    const messageDiv = document.getElementById('modalMessage');
+    if (!messageDiv) return;
+    
+    messageDiv.textContent = message;
+    messageDiv.className = `modal-message ${type}`;
+    messageDiv.style.display = 'block';
+    
+    // Auto-dismiss after 3 seconds
+    setTimeout(() => {
+        messageDiv.style.display = 'none';
+    }, 3000);
+}
+
+// Constants
+const CLUE_PRICE = 100;
+const MAX_CLUES_PER_TASK = 5;
+
 // Load bingo card when page loads
 document.addEventListener('DOMContentLoaded', () => {
     loadBingoCard();
@@ -121,5 +315,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const regenerateButton = document.getElementById('regenerateButton');
     if (regenerateButton) {
         regenerateButton.addEventListener('click', regenerateBingoCard);
+    }
+    
+    // Attach modal close handlers
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', closeTaskModal);
+    }
+    
+    const taskModal = document.getElementById('taskModal');
+    if (taskModal) {
+        taskModal.addEventListener('click', (e) => {
+            if (e.target === taskModal) {
+                closeTaskModal();
+            }
+        });
+    }
+    
+    // Attach clue action button handlers
+    const freeClueBtn = document.getElementById('freeClueBtn');
+    if (freeClueBtn) {
+        freeClueBtn.addEventListener('click', claimFreeClue);
+    }
+    
+    const purchaseClueBtn = document.getElementById('purchaseClueBtn');
+    if (purchaseClueBtn) {
+        purchaseClueBtn.addEventListener('click', purchaseClue);
     }
 });

@@ -28,6 +28,34 @@
             <div id="regenerateMessage" class="regenerate-message" style="display: none;"></div>
         </div>
     </main>
+    
+    <!-- Task View Modal -->
+    <div id="taskModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Task Clues</h2>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalMessage" class="modal-message" style="display: none;"></div>
+                <div class="clue-info">
+                    <p>Clue Count: <span id="clueCountDisplay">0/5</span></p>
+                    <p>Your Points: <span id="userPointsDisplay">0</span></p>
+                </div>
+                <div class="clues-section">
+                    <h3>Your Clues</h3>
+                    <ul id="cluesList" class="clues-list">
+                        <li class="loading">Loading clues...</li>
+                    </ul>
+                </div>
+                <div class="modal-actions">
+                    <button id="freeClueBtn" class="action-btn free-clue-btn">Get Free Clue</button>
+                    <button id="purchaseClueBtn" class="action-btn purchase-clue-btn">Buy Clue (100 points)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <script src="/static/js/bingo.js"></script>
 </body>
 </html>

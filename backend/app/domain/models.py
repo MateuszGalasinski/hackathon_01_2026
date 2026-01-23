@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Dict
 from datetime import datetime
 from enum import Enum
 
@@ -19,6 +19,7 @@ class User(BaseModel):
     total_points: int = 0
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: Optional[datetime] = None
+    daily_free_clue_claims: Dict[str, str] = Field(default_factory=dict)  # Maps "YYYY-MM-DD" to "month:square_id"
 
 
 class BingoSquare(BaseModel):
@@ -30,6 +31,7 @@ class BingoSquare(BaseModel):
     completed_at: Optional[datetime] = None
     points: int = 0
     visibility: VisibilityState = VisibilityState.HIDDEN
+    purchased_clues: List[str] = Field(default_factory=list)  # List of purchased/claimed clues
 
 
 class BingoCard(BaseModel):
