@@ -1,0 +1,8 @@
+---
+name: configuration-update
+description: Check this rule when making code changes that affect the configuration.
+---
+
+# Overview
+
+Always update the local configuration file (e.g., dev.env) with newly added configuration values after making code changes that affect the configuration.

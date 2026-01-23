@@ -1,0 +1,8 @@
+---
+name: kubernetes-object-creation
+description: Workflow for creating new Kubernetes objects on the cluster.
+---
+
+# Overview
+
+Every time a new object is to be created on a cluster, first output its definition into a .yaml file, then apply it, and keep the file for future reference.
