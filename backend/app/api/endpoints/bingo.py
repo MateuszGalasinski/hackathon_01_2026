@@ -1,9 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from datetime import datetime
 from pydantic import ValidationError
 import logging
+import json
 
 from app.core.database import get_database
+from app.core.config import get_settings
 from app.domain.models import BingoCard, BingoSquare, VisibilityState
 from app.services.bingo_generation import BingoGenerationService, TaskGenerationRequest
 from app.services.user_profile import UserProfileService
@@ -114,9 +116,33 @@ async def get_user_info(user_id: str):
 
 
 @router.post("/bingo/generate", response_model=BingoCard)
-async def generate_bingo_card(request: TaskGenerationRequest):
-    """Generate a new bingo card using LLM"""
+async def generate_bingo_card(raw_request: Request):
+    """Generate a new bingo card using LLM
+    
+    Note: card_size parameter is deprecated and ignored. Card size is now controlled
+    by the BINGO_CARD_SIZE configuration parameter.
+    """
     try:
+        # Parse request body and check for deprecated card_size parameter
+        body = await raw_request.json()
+        
+        # Check for deprecated card_size parameter
+        if "card_size" in body:
+            settings = get_settings()
+            logger.warning(
+                f"Deprecated 'card_size' parameter provided in request (value: {body.get('card_size')}). "
+                f"Ignoring and using configured BINGO_CARD_SIZE={settings.BINGO_CARD_SIZE} instead. "
+                f"Please remove 'card_size' from your request."
+            )
+            # Remove card_size from body so it doesn't cause validation errors
+            body.pop("card_size", None)
+        
+        # Create request model from body (card_size already removed if present)
+        try:
+            request = TaskGenerationRequest(**body)
+        except ValidationError as e:
+            raise HTTPException(status_code=400, detail=f"Invalid request: {str(e)}")
+        
         # Validate request
         if not request.user_id:
             raise HTTPException(status_code=400, detail="user_id is required")
@@ -127,10 +153,6 @@ async def generate_bingo_card(request: TaskGenerationRequest):
         import re
         if not re.match(r'^\d{4}-\d{2}$', request.month):
             raise HTTPException(status_code=400, detail="month must be in format YYYY-MM")
-        
-        # Validate card_size
-        if request.card_size < 3 or request.card_size > 7:
-            raise HTTPException(status_code=400, detail="card_size must be between 3 and 7")
         
         # Fetch user profile to use in generation (if not explicitly provided in request)
         # Note: TaskGenerationRequest defaults mean we can't distinguish "not provided" from "default",
@@ -221,11 +243,10 @@ async def regenerate_bingo_card(user_id: str, month: str):
             # User not found or no profile - use defaults
             pass
         
-        # Generate new 4-element (2x2) bingo card
+        # Generate new bingo card using configured size
         request = TaskGenerationRequest(
             user_id=user_id,
             month=month,
-            card_size=2,  # 2x2 grid = 4 elements
             sport_profile=sport_profile,
             exploration_rate=exploration_rate
         )

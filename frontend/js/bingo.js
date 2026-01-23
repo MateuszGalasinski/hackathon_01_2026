@@ -30,6 +30,13 @@ function displayBingoCard(bingoCard) {
     const grid = document.getElementById('bingoGrid');
     grid.innerHTML = '';
 
+    // Calculate grid size from number of squares (assuming square grid)
+    const numSquares = bingoCard.squares.length;
+    const gridSize = Math.sqrt(numSquares);
+    
+    // Set grid columns dynamically to create a square grid
+    grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
     // Update total points
     document.getElementById('totalPoints').textContent = bingoCard.total_points || 0;
 

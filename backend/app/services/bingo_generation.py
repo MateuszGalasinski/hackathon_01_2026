@@ -24,7 +24,7 @@ class TaskGenerationRequest(BaseModel):
     """Request model for bingo card generation"""
     user_id: str
     month: str
-    card_size: int = 5
+    # card_size removed - now controlled by BINGO_CARD_SIZE configuration
     user_profile: Optional[Dict] = None
     sport_profile: Optional[str] = None  # Max 400 characters
     exploration_rate: float = 50.0  # 0-100%
@@ -63,7 +63,7 @@ Generate exactly {card_size} unique fitness tasks for a monthly bingo card. Each
 - Be appropriately challenging (not too easy, not impossible)
 - Be clear, specific, and actionable
 - Cover diverse fitness categories (cardio, strength training, flexibility, endurance, etc.)
-- Avoid duplication - each task must be distinct in both content and approach
+- Avoid duplication - each task must be distinct in both content and approach. Double check each task against each other task to ensure they are not too similar.
 - Consider user constraints (e.g., equipment availability, physical limitations)
 - Be achievable within a month timeframe
 
@@ -153,6 +153,9 @@ Return your response as valid JSON with the following structure:
     
     def _build_prompt(self, request: TaskGenerationRequest) -> str:
         """Build the complete prompt with system instructions and user context"""
+        # Use configured card size from settings
+        card_size = self.settings.BINGO_CARD_SIZE
+        
         user_profile = request.user_profile or {}
         
         # Sanitize user input to prevent prompt injection
@@ -177,7 +180,7 @@ Return your response as valid JSON with the following structure:
             sanitized_sport_profile = self._sanitize_user_input({"sport_profile": request.sport_profile}).get("sport_profile", "")
             if sanitized_sport_profile and sanitized_sport_profile.strip():
                 # Calculate task distribution based on exploration rate
-                total_tasks = request.card_size * request.card_size
+                total_tasks = card_size * card_size
                 exploration_rate = request.exploration_rate
                 related_percentage = 100.0 - exploration_rate
                 related_count = round((related_percentage / 100.0) * total_tasks)
@@ -196,7 +199,7 @@ Unrelated tasks should explore different fitness domains (e.g., if user does run
         
         # Format the system prompt with card size and user context
         prompt = self.system_prompt_template.format(
-            card_size=request.card_size * request.card_size,
+            card_size=card_size * card_size,
             user_context=user_context
         )
         
@@ -365,10 +368,11 @@ Unrelated tasks should explore different fitness domains (e.g., if user does run
     
     def _validate_generation(
         self, 
-        response: LLMGenerationResponse, 
-        card_size: int
+        response: LLMGenerationResponse
     ) -> None:
         """Comprehensive validation of generated content"""
+        # Use configured card size from settings
+        card_size = self.settings.BINGO_CARD_SIZE
         expected_count = card_size * card_size
         
         # Count validation
@@ -535,7 +539,7 @@ Unrelated tasks should explore different fitness domains (e.g., if user does run
         parsed_response = self._parse_llm_response(response_text)
         
         # Validate quality
-        self._validate_generation(parsed_response, request.card_size)
+        self._validate_generation(parsed_response)
         
         # Convert to BingoCard model
         card = self._create_bingo_card(parsed_response, request)

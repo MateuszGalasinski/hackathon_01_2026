@@ -103,8 +103,7 @@ Return ONLY the clue text, nothing else. No explanations, no JSON, just the clue
         
         # Use higher temperature for clue generation (more creative)
         # Default to 0.8 if not specified
-        if temperature is None:
-            temperature = 0.8
+        temperature = 0.8
         
         prompt = self._build_clue_prompt(task, existing_clues, clue_number)
         
