@@ -3,15 +3,13 @@ from pydantic import BaseModel, Field
 from typing import Optional
 import logging
 
+from app.core.database import get_database
 from app.services.user_profile import UserProfileService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 profile_service = UserProfileService()
-
-# Hardcoded user for now (matching other endpoints)
-HARDCODED_USER_ID = "gym_bro_001"
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -23,8 +21,10 @@ class ProfileUpdateRequest(BaseModel):
 @router.get("/users/{user_id}/profile")
 async def get_profile(user_id: str):
     """Get user's sport profile and exploration rate"""
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     try:
@@ -43,8 +43,10 @@ async def get_profile(user_id: str):
 @router.put("/users/{user_id}/profile")
 async def update_profile(user_id: str, request: ProfileUpdateRequest):
     """Update user's sport profile and/or exploration rate"""
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     try:

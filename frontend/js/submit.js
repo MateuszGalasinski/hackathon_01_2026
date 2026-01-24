@@ -1,7 +1,33 @@
-// Hardcoded user for now
-const HARDCODED_USER_ID = "gym_bro_001";
+// Auth Utilities
+const AUTH_STORAGE_KEY = 'mystery_bingo_user_id';
+
+// Get user_id from localStorage
+function getUserId() {
+    return localStorage.getItem(AUTH_STORAGE_KEY);
+}
+
+// Check if user is logged in, redirect to login if not
+function checkAuth() {
+    const userId = getUserId();
+    if (!userId) {
+        window.location.href = '/';
+        return false;
+    }
+    return true;
+}
+
+// Handle logout
+function handleLogout() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.location.href = '/';
+}
+
+// Get API endpoint with dynamic user_id
+function getApiEndpoint() {
+    return `/api/users/${getUserId()}/activities`;
+}
+
 const MAX_WORDS = 300;
-const API_ENDPOINT = `/api/users/${HARDCODED_USER_ID}/activities`;
 const API_TIMEOUT = 200_000_0; // 
 const QA_TIMEOUT = 300_000_0; // 5 minutes for Q&A inactivity
 
@@ -18,11 +44,18 @@ let qaState = {
 
 // Load user info when page loads
 async function loadUserInfo() {
+    const userId = getUserId();
+    if (!userId) return;
+    
     try {
-        const userResponse = await fetch(`/api/users/${HARDCODED_USER_ID}`);
+        const userResponse = await fetch(`/api/users/${userId}`);
         if (userResponse.ok) {
             const userData = await userResponse.json();
             document.getElementById('username').textContent = userData.username;
+        } else if (userResponse.status === 404) {
+            // User not found - redirect to login
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            window.location.href = '/';
         }
     } catch (error) {
         console.error('Error loading user info:', error);
@@ -333,7 +366,7 @@ async function submitActivity(description, qaResponses = null) {
             console.debug('Submitting initial activity (no Q&A responses)');
         }
         
-        const response = await fetch(API_ENDPOINT, {
+        const response = await fetch(getApiEndpoint(), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -824,8 +857,17 @@ window.testFeedbackDisplay = function() {
 
 // Initialize page when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if user is logged in
+    if (!checkAuth()) return;
+    
     // Load user info
     loadUserInfo();
+    
+    // Attach logout button handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
     
     // Initialize activity submission form
     const form = document.getElementById('activitySubmissionForm');

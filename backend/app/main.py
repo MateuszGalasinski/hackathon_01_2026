@@ -8,7 +8,7 @@ from starlette.responses import Response
 from starlette.status import HTTP_404_NOT_FOUND
 import os
 
-from app.api.endpoints import health, bingo, activities, profile, clues, summary
+from app.api.endpoints import health, bingo, activities, profile, clues, summary, auth
 from app.core.config import get_settings
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.services.activity_history import ActivityHistoryService
@@ -46,6 +46,7 @@ async def redirect_to_index(request: Request, call_next):
 
 # Include API routers
 app.include_router(health.router, prefix="/api", tags=["health"])
+app.include_router(auth.router, prefix="/api", tags=["auth"])
 app.include_router(bingo.router, prefix="/api", tags=["bingo"])
 app.include_router(activities.router, prefix="/api", tags=["activities"])
 app.include_router(profile.router, prefix="/api", tags=["profile"])

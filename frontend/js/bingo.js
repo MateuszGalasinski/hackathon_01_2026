@@ -1,19 +1,185 @@
-// Hardcoded user for now
-const HARDCODED_USER_ID = "gym_bro_001";
+// Auth Utilities
+const AUTH_STORAGE_KEY = 'mystery_bingo_user_id';
 const CURRENT_MONTH = new Date().toISOString().slice(0, 7); // Format: YYYY-MM
 
-async function loadBingoCard() {
-    try {
-        // Load user info
-        const userResponse = await fetch(`/api/users/${HARDCODED_USER_ID}`);
-        if (userResponse.ok) {
-            const userData = await userResponse.json();
-            document.getElementById('username').textContent = userData.username;
-        }
+// Get user_id from localStorage
+function getUserId() {
+    return localStorage.getItem(AUTH_STORAGE_KEY);
+}
 
-        // Load bingo card
-        const response = await fetch(`/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}`);
+// Check if user is logged in
+function isLoggedIn() {
+    return getUserId() !== null;
+}
+
+// Set user_id in localStorage
+function setUserId(userId) {
+    localStorage.setItem(AUTH_STORAGE_KEY, userId);
+}
+
+// Clear user_id from localStorage
+function clearUserId() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+}
+
+// Validate session with backend
+async function validateSession() {
+    const userId = getUserId();
+    if (!userId) {
+        return { valid: false };
+    }
+    
+    try {
+        const response = await fetch(`/api/auth/validate/${userId}`);
         if (!response.ok) {
+            return { valid: false };
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Session validation error:', error);
+        return { valid: false };
+    }
+}
+
+// Show login form, hide bingo card
+function showLoginForm() {
+    document.getElementById('loginContainer').style.display = 'block';
+    document.getElementById('bingoContainer').style.display = 'none';
+    document.getElementById('userInfoHeader').style.display = 'none';
+}
+
+// Show bingo card, hide login form
+function showBingoCard() {
+    document.getElementById('loginContainer').style.display = 'none';
+    document.getElementById('bingoContainer').style.display = 'block';
+    document.getElementById('userInfoHeader').style.display = 'flex';
+}
+
+// Handle login form submission
+async function handleLogin(event) {
+    event.preventDefault();
+    
+    const usernameInput = document.getElementById('loginUsername');
+    const passwordInput = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorDiv = document.getElementById('loginError');
+    
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+    
+    // Validate inputs
+    if (!username) {
+        showLoginError('Please enter a username');
+        return;
+    }
+    if (!password) {
+        showLoginError('Please enter a password');
+        return;
+    }
+    
+    // Disable button during login
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Logging in...';
+    errorDiv.style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username, password })
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Login failed' }));
+            throw new Error(errorData.detail || 'Login failed');
+        }
+        
+        const data = await response.json();
+        
+        // Store user_id in localStorage
+        setUserId(data.user_id);
+        
+        // Update UI
+        document.getElementById('username').textContent = data.username;
+        showBingoCard();
+        
+        // Load bingo card
+        await loadBingoCard();
+        
+        // Clear form
+        usernameInput.value = '';
+        passwordInput.value = '';
+        
+    } catch (error) {
+        console.error('Login error:', error);
+        showLoginError(error.message || 'Unable to login. Please try again.');
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Login';
+    }
+}
+
+// Show login error message
+function showLoginError(message) {
+    const errorDiv = document.getElementById('loginError');
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+}
+
+// Handle logout
+function handleLogout() {
+    clearUserId();
+    showLoginForm();
+    
+    // Clear any displayed data
+    document.getElementById('bingoGrid').innerHTML = '';
+    document.getElementById('totalPoints').textContent = '0';
+    document.getElementById('username').textContent = 'Loading...';
+}
+
+// Initialize page - check session and show appropriate view
+async function initializePage() {
+    if (!isLoggedIn()) {
+        showLoginForm();
+        return;
+    }
+    
+    // Validate session with backend
+    const validation = await validateSession();
+    
+    if (!validation.valid) {
+        // Invalid session - clear and show login
+        clearUserId();
+        showLoginForm();
+        return;
+    }
+    
+    // Valid session - show bingo card
+    document.getElementById('username').textContent = validation.username;
+    showBingoCard();
+    await loadBingoCard();
+}
+
+async function loadBingoCard() {
+    const userId = getUserId();
+    if (!userId) {
+        showLoginForm();
+        return;
+    }
+    
+    try {
+        // Load bingo card
+        const response = await fetch(`/api/users/${userId}/bingo/${CURRENT_MONTH}`);
+        if (!response.ok) {
+            if (response.status === 404) {
+                // User might have been deleted - clear session
+                clearUserId();
+                showLoginForm();
+                return;
+            }
             throw new Error('Failed to load bingo card');
         }
 
@@ -70,6 +236,12 @@ function displayBingoCard(bingoCard) {
 }
 
 async function regenerateBingoCard() {
+    const userId = getUserId();
+    if (!userId) {
+        showLoginForm();
+        return;
+    }
+    
     const button = document.getElementById('regenerateButton');
     const messageDiv = document.getElementById('regenerateMessage');
     
@@ -82,7 +254,7 @@ async function regenerateBingoCard() {
     try {
         // Call regenerate endpoint
         const response = await fetch(
-            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/regenerate`,
+            `/api/users/${userId}/bingo/${CURRENT_MONTH}/regenerate`,
             {
                 method: 'POST',
                 headers: {
@@ -154,6 +326,12 @@ function closeTaskModal() {
 }
 
 async function loadTaskClues(squareId) {
+    const userId = getUserId();
+    if (!userId) {
+        showLoginForm();
+        return;
+    }
+    
     const cluesList = document.getElementById('cluesList');
     const freeClueBtn = document.getElementById('freeClueBtn');
     const purchaseClueBtn = document.getElementById('purchaseClueBtn');
@@ -167,7 +345,7 @@ async function loadTaskClues(squareId) {
     
     try {
         const response = await fetch(
-            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${squareId}/clues`
+            `/api/users/${userId}/bingo/${CURRENT_MONTH}/tasks/${squareId}/clues`
         );
         
         if (!response.ok) {
@@ -219,7 +397,8 @@ async function loadTaskClues(squareId) {
 }
 
 async function claimFreeClue() {
-    if (!currentSquareId) return;
+    const userId = getUserId();
+    if (!userId || !currentSquareId) return;
     
     const freeClueBtn = document.getElementById('freeClueBtn');
     const originalText = freeClueBtn.textContent;
@@ -228,7 +407,7 @@ async function claimFreeClue() {
     
     try {
         const response = await fetch(
-            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/free`,
+            `/api/users/${userId}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/free`,
             { method: 'POST' }
         );
         
@@ -258,7 +437,8 @@ async function claimFreeClue() {
 }
 
 async function purchaseClue() {
-    if (!currentSquareId) return;
+    const userId = getUserId();
+    if (!userId || !currentSquareId) return;
     
     const purchaseClueBtn = document.getElementById('purchaseClueBtn');
     const originalText = purchaseClueBtn.textContent;
@@ -267,7 +447,7 @@ async function purchaseClue() {
     
     try {
         const response = await fetch(
-            `/api/users/${HARDCODED_USER_ID}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/purchase`,
+            `/api/users/${userId}/bingo/${CURRENT_MONTH}/tasks/${currentSquareId}/clues/purchase`,
             { method: 'POST' }
         );
         
@@ -314,9 +494,22 @@ function showModalMessage(message, type) {
 const CLUE_PRICE = 10;
 const MAX_CLUES_PER_TASK = 5;
 
-// Load bingo card when page loads
+// Initialize page when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-    loadBingoCard();
+    // Initialize page (check session)
+    initializePage();
+    
+    // Attach login form handler
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLogin);
+    }
+    
+    // Attach logout button handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
     
     // Attach regenerate button click handler
     const regenerateButton = document.getElementById('regenerateButton');

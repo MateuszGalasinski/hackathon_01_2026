@@ -1,9 +1,39 @@
-// Hardcoded user for now
-const HARDCODED_USER_ID = "gym_bro_001";
+// Auth Utilities
+const AUTH_STORAGE_KEY = 'mystery_bingo_user_id';
+
+// Get user_id from localStorage
+function getUserId() {
+    return localStorage.getItem(AUTH_STORAGE_KEY);
+}
+
+// Check if user is logged in, redirect to login if not
+function checkAuth() {
+    const userId = getUserId();
+    if (!userId) {
+        window.location.href = '/';
+        return false;
+    }
+    return true;
+}
+
+// Handle logout
+function handleLogout() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.location.href = '/';
+}
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
+    // Check if user is logged in
+    if (!checkAuth()) return;
+    
     loadSummary();
+    
+    // Attach logout button handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
     
     // Add event listeners
     const retryBtn = document.getElementById('retryBtn');
@@ -21,11 +51,14 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function loadSummary(forceRegenerate = false) {
+    const userId = getUserId();
+    if (!userId) return;
+    
     // Show loading state
     showLoadingState();
     
     try {
-        const url = `/api/users/${HARDCODED_USER_ID}/summary${forceRegenerate ? '?regenerate=true' : ''}`;
+        const url = `/api/users/${userId}/summary${forceRegenerate ? '?regenerate=true' : ''}`;
         const response = await fetch(url);
         
         if (!response.ok) {

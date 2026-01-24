@@ -20,9 +20,6 @@ summary_service = SummaryGenerationService()
 profile_service = UserProfileService()
 activity_history_service = ActivityHistoryService()
 
-# Hardcoded user for now (matching other endpoints)
-HARDCODED_USER_ID = "gym_bro_001"
-
 
 class SummaryResponse(BaseModel):
     """Response model for summary endpoint"""
@@ -252,8 +249,10 @@ async def get_user_summary(
     - If summary exists but is outdated (new activities since last generation), automatically regenerates
     - If regenerate=true, forces regeneration even if current
     """
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     try:

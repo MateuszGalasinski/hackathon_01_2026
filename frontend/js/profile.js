@@ -1,5 +1,26 @@
-// Hardcoded user for now
-const HARDCODED_USER_ID = "gym_bro_001";
+// Auth Utilities
+const AUTH_STORAGE_KEY = 'mystery_bingo_user_id';
+
+// Get user_id from localStorage
+function getUserId() {
+    return localStorage.getItem(AUTH_STORAGE_KEY);
+}
+
+// Check if user is logged in, redirect to login if not
+function checkAuth() {
+    const userId = getUserId();
+    if (!userId) {
+        window.location.href = '/';
+        return false;
+    }
+    return true;
+}
+
+// Handle logout
+function handleLogout() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.location.href = '/';
+}
 
 // DOM elements
 const sportProfileTextarea = document.getElementById('sportProfile');
@@ -13,8 +34,17 @@ const messageDiv = document.getElementById('message');
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
+    // Check if user is logged in
+    if (!checkAuth()) return;
+    
     loadProfile();
     setupEventListeners();
+    
+    // Attach logout button handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
     
     // Add event listener for View Summary button
     const viewSummaryBtn = document.getElementById('viewSummaryBtn');
@@ -37,11 +67,16 @@ function setupEventListeners() {
 }
 
 async function loadProfile() {
+    const userId = getUserId();
+    if (!userId) return;
+    
     try {
-        const response = await fetch(`/api/users/${HARDCODED_USER_ID}/profile`);
+        const response = await fetch(`/api/users/${userId}/profile`);
         if (!response.ok) {
             if (response.status === 404) {
-                // User not found or no profile - use defaults
+                // User not found - redirect to login
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                window.location.href = '/';
                 return;
             }
             throw new Error('Failed to load profile');
@@ -112,7 +147,10 @@ async function handleFormSubmit(event) {
         const sportProfile = sportProfileTextarea.value.trim() || null;
         const explorationRate = parseFloat(explorationRateSlider.value);
         
-        const response = await fetch(`/api/users/${HARDCODED_USER_ID}/profile`, {
+        const userId = getUserId();
+        if (!userId) return;
+        
+        const response = await fetch(`/api/users/${userId}/profile`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'

@@ -9,10 +9,34 @@
 <body>
     <header>
         <h1>Mystery Bingo</h1>
-        <p id="userInfo">Welcome, <span id="username">Loading...</span>!</p>
+        <div id="userInfoHeader" class="user-info-header" style="display: none;">
+            <span>Welcome, <span id="username">Loading...</span>!</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
     </header>
     <main>
-        <div class="bingo-container">
+        <!-- Login Form (shown when not logged in) -->
+        <div id="loginContainer" class="login-container" style="display: none;">
+            <div class="login-card">
+                <h2>Welcome to Mystery Bingo</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" name="username" required placeholder="Enter your username" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                    </div>
+                    <div id="loginError" class="login-error" style="display: none;"></div>
+                    <button type="submit" id="loginBtn" class="login-btn">Login</button>
+                </form>
+                <p class="login-hint">New users are created automatically on first login</p>
+            </div>
+        </div>
+        
+        <!-- Bingo Card (shown when logged in) -->
+        <div id="bingoContainer" class="bingo-container" style="display: none;">
             <h2>Your Bingo Card</h2>
             <div id="bingoGrid" class="bingo-grid">
                 <!-- Bingo squares will be loaded here -->

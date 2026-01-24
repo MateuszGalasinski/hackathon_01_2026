@@ -15,9 +15,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 clue_service = ClueGenerationService()
 
-# Hardcoded user for now
-HARDCODED_USER_ID = "gym_bro_001"
-
 # Constants
 CLUE_PRICE = 10
 MAX_CLUES_PER_TASK = 5
@@ -109,8 +106,10 @@ async def _can_claim_free_clue(user_id: str) -> bool:
 @router.post("/users/{user_id}/bingo/{month}/tasks/{square_id}/clues/free")
 async def claim_free_clue(user_id: str, month: str, square_id: int):
     """Claim free daily clue for a task"""
-    # Validate user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     # Get bingo card
@@ -209,8 +208,10 @@ async def claim_free_clue(user_id: str, month: str, square_id: int):
 @router.post("/users/{user_id}/bingo/{month}/tasks/{square_id}/clues/purchase")
 async def purchase_clue(user_id: str, month: str, square_id: int):
     """Purchase a clue for 10 points"""
-    # Validate user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     # Get user to check points
@@ -327,8 +328,10 @@ async def purchase_clue(user_id: str, month: str, square_id: int):
 @router.get("/users/{user_id}/bingo/{month}/tasks/{square_id}/clues")
 async def get_clues(user_id: str, month: str, square_id: int):
     """Get all clues for a task"""
-    # Validate user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     # Get bingo card

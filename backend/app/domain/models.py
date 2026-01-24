@@ -13,6 +13,7 @@ class VisibilityState(str, Enum):
 class User(BaseModel):
     user_id: str
     username: str
+    password: str = ""  # Plain text password (no validation on login per PRD)
     fitness_preferences: dict = Field(default_factory=dict)
     sport_profile: Optional[str] = None  # Max 400 characters
     exploration_rate: float = Field(default=50.0, ge=0.0, le=100.0)  # 0-100%

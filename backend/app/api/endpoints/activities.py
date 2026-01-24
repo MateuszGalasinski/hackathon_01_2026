@@ -16,9 +16,6 @@ router = APIRouter()
 verification_service = get_task_verification_service()
 activity_history_service = ActivityHistoryService()
 
-# Hardcoded user for now (matching bingo.py)
-HARDCODED_USER_ID = "gym_bro_001"
-
 
 class QAResponseRequest(BaseModel):
     """Request model for Q&A response"""
@@ -210,8 +207,10 @@ async def submit_activity(user_id: str, request: ActivitySubmissionRequest):
     Important: Commit only happens when Q&A is complete (no qa_requests).
     This ensures tasks are only marked complete after full verification with all clarifying information.
     """
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     try:
@@ -415,8 +414,10 @@ async def get_activity_history(
     month: Optional[str] = Query(default=None, pattern=r'^\d{4}-\d{2}$')
 ):
     """Get user's activity history"""
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     try:

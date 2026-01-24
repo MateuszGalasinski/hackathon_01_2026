@@ -16,18 +16,14 @@ router = APIRouter()
 generation_service = BingoGenerationService()
 profile_service = UserProfileService()
 
-# Hardcoded user for now
-HARDCODED_USER_ID = "gym_bro_001"
-HARDCODED_USERNAME = "Gym Bro"
 
-
-async def get_or_create_bingo_card(month: str) -> BingoCard:
+async def get_or_create_bingo_card(user_id: str, month: str) -> BingoCard:
     """Get existing bingo card or create a new one with mocked data"""
     db = get_database()
     
     # Try to find existing card
     card_doc = await db.bingo_cards.find_one({
-        "user_id": HARDCODED_USER_ID,
+        "user_id": user_id,
         "month": month
     })
     
@@ -75,7 +71,7 @@ async def get_or_create_bingo_card(month: str) -> BingoCard:
         ))
     
     new_card = BingoCard(
-        user_id=HARDCODED_USER_ID,
+        user_id=user_id,
         month=month,
         squares=squares,
         total_points=0,
@@ -94,24 +90,28 @@ async def get_or_create_bingo_card(month: str) -> BingoCard:
 @router.get("/users/{user_id}/bingo/{month}", response_model=BingoCard)
 async def get_bingo_card(user_id: str, month: str):
     """Get bingo card for a user and month"""
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    # Validate user exists
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    card = await get_or_create_bingo_card(month)
+    card = await get_or_create_bingo_card(user_id, month)
     return card
 
 
 @router.get("/users/{user_id}", response_model=dict)
 async def get_user_info(user_id: str):
     """Get user information"""
-    # For now, only support the hardcoded user
-    if user_id != HARDCODED_USER_ID:
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     return {
-        "user_id": HARDCODED_USER_ID,
-        "username": HARDCODED_USERNAME
+        "user_id": user["user_id"],
+        "username": user.get("username", ""),
+        "total_points": user.get("total_points", 0)
     }
 
 
@@ -200,7 +200,9 @@ async def regenerate_bingo_card(user_id: str, month: str):
     """Regenerate the current month's bingo card with 4 elements and replace the existing card"""
     try:
         # Validate user_id
-        if user_id != HARDCODED_USER_ID:
+        db = get_database()
+        user = await db.users.find_one({"user_id": user_id})
+        if not user:
             raise HTTPException(status_code=404, detail="User not found")
         
         # Validate month format (YYYY-MM)
@@ -215,8 +217,6 @@ async def regenerate_bingo_card(user_id: str, month: str):
                 status_code=400, 
                 detail=f"Only current month ({current_month}) can be regenerated"
             )
-        
-        db = get_database()
         
         # Find and delete existing card for this user and month
         existing_card = await db.bingo_cards.find_one({
