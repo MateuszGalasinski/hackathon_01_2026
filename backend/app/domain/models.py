@@ -45,6 +45,8 @@ class BingoCard(BaseModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     generated_at: Optional[datetime] = None  # Timestamp of LLM generation
     generation_metadata: Optional[dict] = None  # LLM model, parameters, generation time
+    created_by: str = "SportsAI"  # Attribution: username or "SportsAI"
+    source_share_id: Optional[str] = None  # If copied from a shared bingo, the share_id
 
 
 class TaskVerificationResult(BaseModel):
@@ -124,3 +126,51 @@ class UserSummary(BaseModel):
     last_activity_timestamp: Optional[datetime] = None  # Track when last activity was before generation
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: Optional[datetime] = None
+
+
+class SharedBingoSquare(BaseModel):
+    """Square in a shared bingo template"""
+    square_id: int
+    task: str  # 1-500 characters
+    clue: str  # 1-200 characters
+    completion_criteria: str  # 1-500 characters
+    points: int = 10
+
+
+class SharedBingo(BaseModel):
+    """User-created bingo template that can be shared via link"""
+    share_id: Optional[str] = None  # UUID, unique identifier for sharing
+    user_id: str  # Owner of the shared bingo
+    creator_username: str  # Display name of creator
+    size: int  # Number of squares (9, 16, 25 for 3x3, 4x4, 5x5)
+    squares: List[SharedBingoSquare]
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: Optional[datetime] = None
+
+
+class SharedBingoCreateRequest(BaseModel):
+    """Request model for creating/updating a shared bingo"""
+    size: int  # 9, 16, or 25
+    squares: List[SharedBingoSquare]
+
+
+class SharedBingoResponse(BaseModel):
+    """Response model for shared bingo creation"""
+    share_id: str
+    share_url: str
+    created_at: datetime
+
+
+class SharedBingoPreview(BaseModel):
+    """Preview of a shared bingo for acceptance flow"""
+    share_id: str
+    creator_username: str
+    size: int
+    squares: List[SharedBingoSquare]
+
+
+class AcceptChallengeResponse(BaseModel):
+    """Response model for accepting a challenge"""
+    card_id: str
+    created_by: str
+    message: str

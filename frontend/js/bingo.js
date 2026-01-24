@@ -161,6 +161,9 @@ async function initializePage() {
     document.getElementById('username').textContent = validation.username;
     showBingoCard();
     await loadBingoCard();
+    
+    // Check for challenge in URL after bingo card is loaded
+    await checkForChallengeInUrl();
 }
 
 async function loadBingoCard() {
@@ -205,6 +208,13 @@ function displayBingoCard(bingoCard) {
 
     // Update total points
     document.getElementById('totalPoints').textContent = bingoCard.total_points || 0;
+    
+    // Update attribution
+    const attribution = document.getElementById('bingoAttribution');
+    if (attribution) {
+        const createdBy = bingoCard.created_by || 'SportsAI';
+        attribution.textContent = `Created by ${createdBy}`;
+    }
 
     // Create squares
     bingoCard.squares.forEach(square => {
@@ -494,6 +504,200 @@ function showModalMessage(message, type) {
 const CLUE_PRICE = 10;
 const MAX_CLUES_PER_TASK = 5;
 
+// Challenge acceptance state
+let pendingChallengeShareId = null;
+
+// Extract share_id from challenge link or URL
+function extractShareId(input) {
+    if (!input) return null;
+    
+    // Try to parse as URL
+    try {
+        const url = new URL(input, window.location.origin);
+        const challengeParam = url.searchParams.get('challenge');
+        if (challengeParam) return challengeParam;
+    } catch (e) {
+        // Not a valid URL, might be just the share_id
+    }
+    
+    // Check if it looks like a UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (uuidRegex.test(input.trim())) {
+        return input.trim();
+    }
+    
+    // Try to extract UUID from anywhere in the string
+    const uuidMatch = input.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    if (uuidMatch) {
+        return uuidMatch[0];
+    }
+    
+    return null;
+}
+
+// Check URL for challenge parameter on page load
+async function checkForChallengeInUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const challengeId = urlParams.get('challenge');
+    
+    if (challengeId && isLoggedIn()) {
+        // Remove the challenge parameter from URL to prevent re-triggering
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.delete('challenge');
+        window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
+        
+        // Show the challenge preview
+        await showChallengePreview(challengeId);
+    }
+}
+
+// Handle accept challenge button click
+async function handleAcceptChallenge() {
+    const linkInput = document.getElementById('challengeLinkInput');
+    const errorDiv = document.getElementById('challengeError');
+    
+    const input = linkInput.value.trim();
+    
+    if (!input) {
+        showChallengeError('Please paste a challenge link');
+        return;
+    }
+    
+    const shareId = extractShareId(input);
+    
+    if (!shareId) {
+        showChallengeError('Invalid challenge link format');
+        return;
+    }
+    
+    // Hide error
+    errorDiv.style.display = 'none';
+    
+    // Show preview
+    await showChallengePreview(shareId);
+}
+
+function showChallengeError(message) {
+    const errorDiv = document.getElementById('challengeError');
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+}
+
+// Show challenge preview modal
+async function showChallengePreview(shareId) {
+    const modal = document.getElementById('challengePreviewModal');
+    const creatorSpan = document.getElementById('challengeCreator');
+    const sizeSpan = document.getElementById('challengeSize');
+    const tasksList = document.getElementById('challengeTasksList');
+    const confirmBtn = document.getElementById('confirmAcceptBtn');
+    
+    // Reset and show loading state
+    creatorSpan.textContent = 'Loading...';
+    sizeSpan.textContent = 'Loading...';
+    tasksList.innerHTML = '<li>Loading tasks...</li>';
+    confirmBtn.disabled = true;
+    modal.style.display = 'block';
+    
+    try {
+        const response = await fetch(`/api/bingo/shared/${shareId}`);
+        
+        if (!response.ok) {
+            if (response.status === 404) {
+                throw new Error('This challenge no longer exists');
+            }
+            throw new Error('Failed to load challenge');
+        }
+        
+        const challenge = await response.json();
+        
+        // Store the share_id for confirmation
+        pendingChallengeShareId = shareId;
+        
+        // Display challenge info
+        creatorSpan.textContent = challenge.creator_username;
+        
+        const gridSize = Math.sqrt(challenge.size);
+        sizeSpan.textContent = `${gridSize}x${gridSize} (${challenge.size} tasks)`;
+        
+        // Display clues only (tasks are hidden until accepted)
+        tasksList.innerHTML = '';
+        challenge.squares.forEach(square => {
+            const li = document.createElement('li');
+            li.textContent = square.clue;
+            tasksList.appendChild(li);
+        });
+        
+        confirmBtn.disabled = false;
+        
+    } catch (error) {
+        console.error('Error loading challenge:', error);
+        creatorSpan.textContent = 'Error';
+        sizeSpan.textContent = '-';
+        tasksList.innerHTML = `<li class="error">${error.message || 'Failed to load challenge'}</li>`;
+        confirmBtn.disabled = true;
+    }
+}
+
+// Close challenge preview modal
+function closeChallengePreviewModal() {
+    document.getElementById('challengePreviewModal').style.display = 'none';
+    pendingChallengeShareId = null;
+}
+
+// Confirm and accept the challenge
+async function confirmAcceptChallenge() {
+    if (!pendingChallengeShareId) return;
+    
+    const userId = getUserId();
+    if (!userId) {
+        showLoginForm();
+        return;
+    }
+    
+    const confirmBtn = document.getElementById('confirmAcceptBtn');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Accepting...';
+    
+    try {
+        const response = await fetch(`/api/bingo/accept/${userId}/${pendingChallengeShareId}`, {
+            method: 'POST'
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Failed to accept challenge' }));
+            throw new Error(errorData.detail || 'Failed to accept challenge');
+        }
+        
+        const result = await response.json();
+        
+        // Close modal
+        closeChallengePreviewModal();
+        
+        // Clear the input
+        document.getElementById('challengeLinkInput').value = '';
+        
+        // Reload the bingo card to show the new one
+        await loadBingoCard();
+        
+        // Show success message
+        const messageDiv = document.getElementById('regenerateMessage');
+        messageDiv.textContent = result.message || 'Challenge accepted!';
+        messageDiv.className = 'regenerate-message success';
+        messageDiv.style.display = 'block';
+        
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 5000);
+        
+    } catch (error) {
+        console.error('Error accepting challenge:', error);
+        alert(error.message || 'Failed to accept challenge. Please try again.');
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Accept';
+    }
+}
+
 // Initialize page when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize page (check session)
@@ -541,5 +745,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const purchaseClueBtn = document.getElementById('purchaseClueBtn');
     if (purchaseClueBtn) {
         purchaseClueBtn.addEventListener('click', purchaseClue);
+    }
+    
+    // Accept challenge button
+    const acceptChallengeBtn = document.getElementById('acceptChallengeBtn');
+    if (acceptChallengeBtn) {
+        acceptChallengeBtn.addEventListener('click', handleAcceptChallenge);
+    }
+    
+    // Challenge link input - allow Enter key to submit
+    const challengeLinkInput = document.getElementById('challengeLinkInput');
+    if (challengeLinkInput) {
+        challengeLinkInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleAcceptChallenge();
+            }
+        });
+    }
+    
+    // Challenge preview modal handlers
+    const closeChallengeModalBtn = document.getElementById('closeChallengeModalBtn');
+    if (closeChallengeModalBtn) {
+        closeChallengeModalBtn.addEventListener('click', closeChallengePreviewModal);
+    }
+    
+    const cancelAcceptBtn = document.getElementById('cancelAcceptBtn');
+    if (cancelAcceptBtn) {
+        cancelAcceptBtn.addEventListener('click', closeChallengePreviewModal);
+    }
+    
+    const confirmAcceptBtn = document.getElementById('confirmAcceptBtn');
+    if (confirmAcceptBtn) {
+        confirmAcceptBtn.addEventListener('click', confirmAcceptChallenge);
+    }
+    
+    // Close modal on outside click
+    const challengePreviewModal = document.getElementById('challengePreviewModal');
+    if (challengePreviewModal) {
+        challengePreviewModal.addEventListener('click', (e) => {
+            if (e.target === challengePreviewModal) {
+                closeChallengePreviewModal();
+            }
+        });
     }
 });

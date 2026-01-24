@@ -38,6 +38,7 @@
         <!-- Bingo Card (shown when logged in) -->
         <div id="bingoContainer" class="bingo-container" style="display: none;">
             <h2>Your Bingo Card</h2>
+            <p id="bingoAttribution" class="bingo-attribution">Created by SportsAI</p>
             <div id="bingoGrid" class="bingo-grid">
                 <!-- Bingo squares will be loaded here -->
             </div>
@@ -50,8 +51,55 @@
                 <a href="/profile" class="nav-button">Profile</a>
             </div>
             <div id="regenerateMessage" class="regenerate-message" style="display: none;"></div>
+            
+            <!-- Accept Challenge Section -->
+            <div class="challenge-section">
+                <div class="section-divider">
+                    <span>OR</span>
+                </div>
+                <h3>Accept a Challenge</h3>
+                <div class="accept-challenge-form">
+                    <input type="text" id="challengeLinkInput" placeholder="Paste challenge link here..." class="challenge-input">
+                    <button id="acceptChallengeBtn" class="nav-button">Accept Challenge</button>
+                </div>
+                <div id="challengeError" class="challenge-error" style="display: none;"></div>
+            </div>
+            
+            <!-- Create Challenge Link -->
+            <div class="create-challenge-section">
+                <a href="/create-challenge" class="nav-button create-challenge-btn">Create Your Own Challenge</a>
+            </div>
         </div>
     </main>
+    
+    <!-- Challenge Preview Modal -->
+    <div id="challengePreviewModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Accept Challenge?</h2>
+                <button id="closeChallengeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="challenge-preview-info">
+                    <p><strong>Created by:</strong> <span id="challengeCreator">Loading...</span></p>
+                    <p><strong>Size:</strong> <span id="challengeSize">Loading...</span></p>
+                </div>
+                <div class="challenge-preview-tasks">
+                    <h4>Clues:</h4>
+                    <ul id="challengeTasksList">
+                        <!-- Clues will be listed here -->
+                    </ul>
+                </div>
+                <div class="challenge-warning">
+                    <p>This will replace your current bingo card!</p>
+                </div>
+                <div class="modal-actions">
+                    <button id="confirmAcceptBtn" class="action-btn accept-btn">Accept</button>
+                    <button id="cancelAcceptBtn" class="action-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- Task View Modal -->
     <div id="taskModal" class="modal" style="display: none;">

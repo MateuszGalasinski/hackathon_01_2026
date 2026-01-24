@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Challenge - Mystery Bingo</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Mystery Bingo</h1>
+        <div id="userInfoHeader" class="user-info-header" style="display: none;">
+            <span>Welcome, <span id="username">Loading...</span>!</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+    <main>
+        <!-- Login Required Message -->
+        <div id="loginRequired" class="login-container" style="display: none;">
+            <div class="login-card">
+                <h2>Login Required</h2>
+                <p class="login-hint">Please log in to create a challenge.</p>
+                <a href="/" class="nav-button">Go to Login</a>
+            </div>
+        </div>
+        
+        <!-- Challenge Creation Form -->
+        <div id="challengeContainer" class="challenge-container" style="display: none;">
+            <h2 id="pageTitle">Create Your Challenge</h2>
+            
+            <div class="form-group">
+                <label for="bingoSize">Bingo Size</label>
+                <select id="bingoSize" class="size-select">
+                    <option value="1">1x1 (1 task)</option>
+                    <option value="4">2x2 (4 tasks)</option>
+                    <option value="9">3x3 (9 tasks)</option>
+                    <option value="16" selected>4x4 (16 tasks)</option>
+                    <option value="25">5x5 (25 tasks)</option>
+                </select>
+            </div>
+            
+            <div id="squaresContainer" class="squares-container">
+                <!-- Squares will be generated here -->
+            </div>
+            
+            <div id="formMessage" class="message" style="display: none;"></div>
+            
+            <div class="form-actions">
+                <button id="saveBtn" class="nav-button">Save & Share</button>
+                <button id="deleteBtn" class="nav-button secondary" style="display: none;">Delete Challenge</button>
+                <a href="/" class="nav-button secondary">Back to Bingo</a>
+            </div>
+        </div>
+        
+        <!-- Share Link Display (after save) -->
+        <div id="shareLinkContainer" class="share-link-container" style="display: none;">
+            <h2>Challenge Created!</h2>
+            <p>Share this link with friends:</p>
+            <div class="share-link-box">
+                <input type="text" id="shareLinkInput" readonly>
+                <button id="copyLinkBtn" class="copy-btn">Copy Link</button>
+            </div>
+            <div id="copyMessage" class="copy-message" style="display: none;">Link copied!</div>
+            <div class="form-actions">
+                <button id="editChallengeBtn" class="nav-button">Edit Challenge</button>
+                <a href="/" class="nav-button secondary">Back to Bingo</a>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Delete Challenge?</h2>
+                <button id="closeDeleteModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete your challenge?</p>
+                <p class="warning-text">This will invalidate your share link. Friends who already accepted the challenge will keep their copies.</p>
+                <div class="modal-actions">
+                    <button id="confirmDeleteBtn" class="action-btn delete-btn">Delete</button>
+                    <button id="cancelDeleteBtn" class="action-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/create-challenge.js"></script>
+</body>
+</html>

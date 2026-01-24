@@ -1426,3 +1426,384 @@ button:disabled {
         width: 100%;
     }
 }
+
+/* ===== Shared Bingo / Challenge Styles ===== */
+
+/* Attribution Display */
+.bingo-attribution {
+    text-align: center;
+    color: var(--secondary-color);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+/* Challenge Section on Homepage */
+.challenge-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+}
+
+.section-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--secondary-color);
+}
+
+.section-divider::before,
+.section-divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.section-divider span {
+    padding: 0 1rem;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.challenge-section h3 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.accept-challenge-form {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.challenge-input {
+    flex: 1;
+    min-width: 250px;
+    max-width: 400px;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.challenge-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.challenge-error {
+    text-align: center;
+    color: #dc3545;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Create Challenge Section */
+.create-challenge-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.create-challenge-btn {
+    background-color: #28a745;
+}
+
+.create-challenge-btn:hover {
+    opacity: 0.9;
+}
+
+/* Challenge Preview Modal */
+.challenge-preview-info {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.challenge-preview-info p {
+    margin: 0.5rem 0;
+}
+
+.challenge-preview-tasks {
+    margin-bottom: 1rem;
+}
+
+.challenge-preview-tasks h4 {
+    margin-bottom: 0.75rem;
+    color: var(--primary-color);
+}
+
+.challenge-preview-tasks ul {
+    list-style: none;
+    padding: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    padding: 0.5rem;
+}
+
+.challenge-preview-tasks li {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.25rem;
+    background-color: white;
+    border-radius: 3px;
+    border-left: 3px solid var(--primary-color);
+    font-size: 0.9rem;
+}
+
+.challenge-preview-tasks li.error {
+    color: #dc3545;
+    border-left-color: #dc3545;
+}
+
+.challenge-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    color: #856404;
+    padding: 0.75rem;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.challenge-warning p {
+    margin: 0;
+    font-weight: bold;
+}
+
+.accept-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.accept-btn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+/* Create Challenge Page Styles */
+.challenge-container {
+    background-color: var(--card-background-color);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+}
+
+.challenge-container h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+}
+
+.size-select {
+    width: 100%;
+    max-width: 300px;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 1rem;
+    background-color: white;
+}
+
+.size-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.squares-container {
+    margin-top: 1.5rem;
+}
+
+.square-form {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--primary-color);
+}
+
+.square-form-header {
+    margin-bottom: 1rem;
+}
+
+.square-form-header h3 {
+    margin: 0;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.square-form .form-group {
+    margin-bottom: 1rem;
+}
+
+.square-form .form-group:last-child {
+    margin-bottom: 0;
+}
+
+.square-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+}
+
+.square-form label .required {
+    color: #dc3545;
+}
+
+.square-form input[type="text"],
+.square-form input[type="number"],
+.square-form textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.square-form input[type="text"]:focus,
+.square-form input[type="number"]:focus,
+.square-form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.square-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.square-form input[type="number"] {
+    max-width: 120px;
+}
+
+.char-count {
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--secondary-color);
+    margin-top: 0.25rem;
+}
+
+.char-count.warning {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+/* Share Link Container */
+.share-link-container {
+    background-color: var(--card-background-color);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    text-align: center;
+}
+
+.share-link-container h2 {
+    color: #28a745;
+    margin-bottom: 1rem;
+}
+
+.share-link-container p {
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.share-link-box {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.share-link-box input[type="text"] {
+    flex: 1;
+    min-width: 250px;
+    max-width: 400px;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    background-color: #f8f9fa;
+}
+
+.copy-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.copy-btn:hover {
+    opacity: 0.9;
+}
+
+.copy-message {
+    color: #28a745;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Delete Button and Modal */
+.nav-button.secondary {
+    background-color: var(--secondary-color);
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.warning-text {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 0.75rem;
+    border-radius: 5px;
+    margin: 1rem 0;
+}
+
+@media (max-width: 768px) {
+    .challenge-container {
+        padding: 1rem;
+    }
+    
+    .square-form {
+        padding: 1rem;
+    }
+    
+    .accept-challenge-form {
+        flex-direction: column;
+    }
+    
+    .challenge-input {
+        max-width: none;
+        width: 100%;
+    }
+    
+    .share-link-box {
+        flex-direction: column;
+    }
+    
+    .share-link-box input[type="text"] {
+        max-width: none;
+        width: 100%;
+    }
+}

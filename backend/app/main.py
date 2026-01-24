@@ -8,7 +8,7 @@ from starlette.responses import Response
 from starlette.status import HTTP_404_NOT_FOUND
 import os
 
-from app.api.endpoints import health, bingo, activities, profile, clues, summary, auth
+from app.api.endpoints import health, bingo, activities, profile, clues, summary, auth, shared
 from app.core.config import get_settings
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.services.activity_history import ActivityHistoryService
@@ -37,6 +37,10 @@ async def redirect_to_index(request: Request, call_next):
             # Serve summary.html for /summary route
             with open(os.path.join(FRONTEND_DIR, "summary.html"), "r") as f:
                 return HTMLResponse(content=f.read())
+        elif request.url.path == "/create-challenge" or request.url.path == "/create-challenge/":
+            # Serve create-challenge.html for /create-challenge route
+            with open(os.path.join(FRONTEND_DIR, "create-challenge.html"), "r") as f:
+                return HTMLResponse(content=f.read())
         else:
             # For all other non-API and non-static paths, serve index.html
             with open(os.path.join(FRONTEND_DIR, "index.html"), "r") as f:
@@ -48,6 +52,7 @@ async def redirect_to_index(request: Request, call_next):
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(auth.router, prefix="/api", tags=["auth"])
 app.include_router(bingo.router, prefix="/api", tags=["bingo"])
+app.include_router(shared.router, prefix="/api", tags=["shared"])
 app.include_router(activities.router, prefix="/api", tags=["activities"])
 app.include_router(profile.router, prefix="/api", tags=["profile"])
 app.include_router(clues.router, prefix="/api", tags=["clues"])
@@ -65,6 +70,13 @@ async def startup_event():
     activity_history_service = ActivityHistoryService()
     await activity_history_service.ensure_indexes()
     print("Created database indexes for activities collection")
+    
+    # Create database indexes for shared_bingos
+    from app.core.database import get_database
+    db = get_database()
+    await db.shared_bingos.create_index("share_id", unique=True)
+    await db.shared_bingos.create_index("user_id", unique=True)
+    print("Created database indexes for shared_bingos collection")
 
 @app.on_event("shutdown")
 async def shutdown_event():
@@ -88,4 +100,9 @@ async def read_profile():
 @app.get("/summary", response_class=HTMLResponse, include_in_schema=False)
 async def read_summary():
     with open(os.path.join(FRONTEND_DIR, "summary.html"), "r") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/create-challenge", response_class=HTMLResponse, include_in_schema=False)
+async def read_create_challenge():
+    with open(os.path.join(FRONTEND_DIR, "create-challenge.html"), "r") as f:
         return HTMLResponse(content=f.read())

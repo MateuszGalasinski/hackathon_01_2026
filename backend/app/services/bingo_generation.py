@@ -519,7 +519,9 @@ Unrelated tasks should explore different fitness domains (e.g., if user does run
             generation_metadata={
                 "model": self.settings.GEMINI_MODEL,
                 "temperature": self.settings.GEMINI_TEMPERATURE,
-            }
+            },
+            created_by="SportsAI",
+            source_share_id=None
         )
     
     async def generate_bingo_card(

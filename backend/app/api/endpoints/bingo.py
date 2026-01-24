@@ -56,7 +56,9 @@ async def get_or_create_bingo_card(user_id: str, month: str) -> BingoCard:
             summary=card_doc.get("summary"),
             created_at=created_at,
             generated_at=generated_at,
-            generation_metadata=card_doc.get("generation_metadata")
+            generation_metadata=card_doc.get("generation_metadata"),
+            created_by=card_doc.get("created_by", "SportsAI"),
+            source_share_id=card_doc.get("source_share_id")
         )
     
     # Create new mocked 2x2 bingo card
@@ -75,7 +77,9 @@ async def get_or_create_bingo_card(user_id: str, month: str) -> BingoCard:
         month=month,
         squares=squares,
         total_points=0,
-        created_at=datetime.utcnow()
+        created_at=datetime.utcnow(),
+        created_by="SportsAI",
+        source_share_id=None
     )
     
     # Save to database
