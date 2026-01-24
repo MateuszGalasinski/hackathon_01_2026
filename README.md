@@ -2,6 +2,8 @@
 
 A gamified fitness app that turns your workout routine into a fun mystery game! Complete hidden fitness tasks, earn points, and reveal clues to discover what challenges await you.
 
+![Mystery Bingo Screenshot](screenshot.png)
+
 ## Quick Start
 
 ### Prerequisites
