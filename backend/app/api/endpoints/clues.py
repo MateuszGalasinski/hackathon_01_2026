@@ -19,7 +19,7 @@ clue_service = ClueGenerationService()
 HARDCODED_USER_ID = "gym_bro_001"
 
 # Constants
-CLUE_PRICE = 100
+CLUE_PRICE = 10
 MAX_CLUES_PER_TASK = 5
 
 
@@ -208,7 +208,7 @@ async def claim_free_clue(user_id: str, month: str, square_id: int):
 
 @router.post("/users/{user_id}/bingo/{month}/tasks/{square_id}/clues/purchase")
 async def purchase_clue(user_id: str, month: str, square_id: int):
-    """Purchase a clue for 100 points"""
+    """Purchase a clue for 10 points"""
     # Validate user
     if user_id != HARDCODED_USER_ID:
         raise HTTPException(status_code=404, detail="User not found")

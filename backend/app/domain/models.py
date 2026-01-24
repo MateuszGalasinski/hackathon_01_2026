@@ -101,3 +101,25 @@ class ActivitySubmission(BaseModel):
     points_earned: int = 0
     verification_results: List[TaskVerificationResult] = []  # Results for all tasks checked (includes completed, close matches, and no matches)
     qa_sessions: List[QASession] = Field(default_factory=list)  # Q&A conversation history
+
+
+class ExerciseTypeFrequency(BaseModel):
+    """Exercise type with frequency count"""
+    type: str
+    frequency: int
+
+
+class UserSummary(BaseModel):
+    """User's fitness journey summary"""
+    user_id: str
+    title: str  # Fitness persona title
+    welcome_message: str  # Short, encouraging welcome message
+    journey_details: str  # More detailed description of journey
+    new_activities: List[str]  # Activities that were new to the user
+    common_exercise_types: List[ExerciseTypeFrequency]  # Top exercise types with frequencies
+    fully_completed_bingo_cards_count: int = 0  # Number of fully completed bingo cards (all tasks done)
+    completed_tasks_count: int = 0  # Total number of completed tasks across all cards
+    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    last_activity_timestamp: Optional[datetime] = None  # Track when last activity was before generation
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: Optional[datetime] = None

@@ -217,16 +217,17 @@ USER'S ACTIVITY DESCRIPTION:
 INSTRUCTIONS:
 1. Analyze the user's activity description carefully
 2. Check if it meets ALL requirements specified in the completion criteria
-3. Respond with:
-   - "is_completed": true if the activity fully meets the task requirements
+3. IMPORTANT: If the task requires a specific number of series, kilometers, reps, or weight, and the user's activity EXCEEDS those requirements (e.g., task requires 3 sets but user did 4 sets, task requires 5km but user ran 6km, task requires 10 reps but user did 15 reps, task requires 50kg but user lifted 60kg), the activity SHOULD BE CONSIDERED AS FULFILLING THE TASK. Exceeding the minimum requirements is acceptable and counts as completion.
+4. Respond with:
+   - "is_completed": true if the activity meets or exceeds the task requirements
    - "is_completed": false if the activity does not meet the requirements
 
-4. If the answer is false but the activity is close to meeting the requirements, provide a helpful clue explaining:
+5. If the answer is false but the activity is close to meeting the requirements, provide a helpful clue explaining:
    - What specific requirement is missing or not met
    - How close the activity was (e.g., "You ran 4.5km, but need 5km")
    - What the user needs to do to complete the task
 
-5. If the answer is false and the activity is not strongly related to the task, you must omit the clue and provide "unrelated" as the clue.
+6. If the answer is false and the activity is not strongly related to the task, you must omit the clue and provide "unrelated" as the clue.
 
 Be specific and helpful in your clue only if it is related to the task. Reference actual details from the user's activity (e.g., distances, durations, counts) when providing feedback."""
     
@@ -554,16 +555,17 @@ USER'S ACTIVITY DESCRIPTION:
 INSTRUCTIONS:
 1. Analyze the user's activity description and Q&A responses carefully
 2. Check if it meets ALL requirements specified in the completion criteria
-3. Respond with:
-   - "is_completed": true if the activity fully meets the task requirements (considering Q&A context)
+3. IMPORTANT: If the task requires a specific number of series, kilometers, reps, or weight, and the user's activity EXCEEDS those requirements (e.g., task requires 3 sets but user did 4 sets, task requires 5km but user ran 6km, task requires 10 reps but user did 15 reps, task requires 50kg but user lifted 60kg), the activity SHOULD BE CONSIDERED AS FULFILLING THE TASK. Exceeding the minimum requirements is acceptable and counts as completion.
+4. Respond with:
+   - "is_completed": true if the activity meets or exceeds the task requirements (considering Q&A context)
    - "is_completed": false if the activity does not meet the requirements
 
-4. If the answer is false but the activity is close to meeting the requirements, provide a helpful clue explaining:
+5. If the answer is false but the activity is close to meeting the requirements, provide a helpful clue explaining:
    - What specific requirement is missing or not met
    - How close the activity was (e.g., "You ran 4.5km, but need 5km")
    - What the user needs to do to complete the task
 
-5. If the answer is false and the activity is not strongly related to the task, you must omit the clue and provide "unrelated" as the clue.
+6. If the answer is false and the activity is not strongly related to the task, you must omit the clue and provide "unrelated" as the clue.
 
 Be specific and helpful in your clue only if it is related to the task. Reference actual details from the user's activity and Q&A responses when providing feedback."""
         
@@ -721,10 +723,21 @@ Respond with JSON:
     "question": "single clear question that asks for missing information"
 }}
 
+CRITICAL INSTRUCTIONS:
+- DO NOT mention the exact conditions or requirements of the task in the question
+- DO NOT say things like "the task is to..." or "the task requires..."
+- Instead, ask about specific details from the user's activity that would confirm if they fulfilled the task
+- The question should be indirect and verification-focused
+
+Examples:
+- If task is "run 5km with personal best time" and user submits "ran 5km today", ask "Was it your record time?" (NOT "Did you set a personal best?")
+- If task is "do cardio for 45 min" and user submits "ran 5km", ask "How long did the run take?" (NOT "The task is to run for 45min, did you run for 45min?")
+
 The question should:
 - Be specific and focused on one piece of missing information
 - Be easy to answer (yes/no or short answer)
-- Help determine if task requirements are met
+- Ask about details from the user's activity that confirm task fulfillment
+- Not mention task requirements directly
 - Not be redundant with information already in activity description"""
         
         try:
@@ -771,11 +784,21 @@ Respond with JSON:
     "question": "single clear follow-up question"
 }}
 
+CRITICAL INSTRUCTIONS:
+- DO NOT mention the exact conditions or requirements of the task in the question
+- DO NOT say things like "the task is to..." or "the task requires..."
+- Instead, ask about specific details from the user's activity that would confirm if they fulfilled the task
+- The question should be indirect and verification-focused
+
+Examples:
+- If task is "run 5km with personal best time" and user submits "ran 5km today", ask "Was it your record time?" (NOT "Did you set a personal best?")
+- If task is "do cardio for 45 min" and user submits "ran 5km", ask "How long did the run take?" (NOT "The task is to run for 45min, did you run for 45min?")
+
 The question should:
 - Build on previous answers
-- Ask for remaining missing information
+- Ask for remaining missing information about the user's activity
 - Be specific and focused
-- Help determine if task requirements are met
+- Ask about details that confirm task fulfillment without mentioning task requirements
 - Not repeat information already gathered"""
         
         try:

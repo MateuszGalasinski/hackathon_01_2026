@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Journey Summary - Mystery Bingo</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Mystery Bingo</h1>
+        <p>Your Fitness Journey Summary</p>
+    </header>
+    <main>
+        <div class="summary-container">
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Generating your fitness journey summary...</p>
+                <p class="loading-hint">This may take a few seconds</p>
+            </div>
+
+            <div id="errorState" class="error-state" style="display: none;">
+                <h3>⚠️ Error</h3>
+                <p id="errorMessage"></p>
+                <button id="retryBtn" class="nav-button">Try Again</button>
+                <a href="/profile" class="nav-button secondary">← Back to Profile</a>
+            </div>
+
+            <div id="summaryContent" class="summary-content" style="display: none;">
+                <div class="summary-header">
+                    <p class="summary-meta">Generated on <span id="generatedAt"></span></p>
+                    <p class="summary-meta">Fully Completed Bingo Cards: <span id="fullyCompletedCardsCount">0</span></p>
+                    <p class="summary-meta">Total Completed Tasks: <span id="completedTasksCount">0</span></p>
+                </div>
+
+                <div class="summary-narrative">
+                    <h2 id="summaryTitle"></h2>
+                    <p id="welcomeMessage"></p>
+                    <p id="journeyDetails"></p>
+                </div>
+
+                <div class="summary-section" id="newActivitiesSection">
+                    <h3>🎯 New Adventures</h3>
+                    <ul id="newActivitiesList"></ul>
+                </div>
+
+                <div class="summary-section" id="exerciseTypesSection">
+                    <h3>💪 Your Fitness Style</h3>
+                    <div id="exerciseTypesList"></div>
+                </div>
+
+                <div class="summary-actions">
+                    <button id="regenerateBtn" class="nav-button secondary">Regenerate Summary</button>
+                    <a href="/profile" class="nav-button secondary">← Back to Profile</a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="/static/js/summary.js"></script>
+</body>
+</html>

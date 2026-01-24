@@ -2,8 +2,8 @@
 const HARDCODED_USER_ID = "gym_bro_001";
 const MAX_WORDS = 300;
 const API_ENDPOINT = `/api/users/${HARDCODED_USER_ID}/activities`;
-const API_TIMEOUT = 20000; // 20 seconds
-const QA_TIMEOUT = 30000; // 30 seconds for Q&A inactivity
+const API_TIMEOUT = 200_000_0; // 
+const QA_TIMEOUT = 300_000_0; // 5 minutes for Q&A inactivity
 
 // Q&A State Management
 let qaState = {

@@ -55,7 +55,7 @@ class BingoGenerationService:
     
     def _load_system_prompt(self) -> str:
         """Load and return the system prompt template"""
-        return """You are an expert fitness challenge generator for a gamified bingo application called "Hidden Gym Bingo". Your role is to create personalized, engaging monthly fitness challenges that motivate users to diversify their workout routines.
+        return """You are an expert fitness challenge generator for a gamified bingo application called "Mystery Bingo". Your role is to create personalized, engaging monthly fitness challenges that motivate users to diversify their workout routines.
 
 === TASK GENERATION ===
 Generate exactly {card_size} unique fitness tasks for a monthly bingo card. Each task must:

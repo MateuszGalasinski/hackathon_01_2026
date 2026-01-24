@@ -311,7 +311,7 @@ function showModalMessage(message, type) {
 }
 
 // Constants
-const CLUE_PRICE = 100;
+const CLUE_PRICE = 10;
 const MAX_CLUES_PER_TASK = 5;
 
 // Load bingo card when page loads

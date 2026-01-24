@@ -15,6 +15,14 @@ const messageDiv = document.getElementById('message');
 document.addEventListener('DOMContentLoaded', () => {
     loadProfile();
     setupEventListeners();
+    
+    // Add event listener for View Summary button
+    const viewSummaryBtn = document.getElementById('viewSummaryBtn');
+    if (viewSummaryBtn) {
+        viewSummaryBtn.addEventListener('click', () => {
+            window.location.href = '/summary';
+        });
+    }
 });
 
 function setupEventListeners() {
