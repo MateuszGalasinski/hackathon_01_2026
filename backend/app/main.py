@@ -16,8 +16,12 @@ from app.services.activity_history import ActivityHistoryService
 app = FastAPI()
 
 # Determine the absolute path to the project root
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
+# In Docker, FRONTEND_DIR is set via environment variable
+# Otherwise, calculate it relative to the project structure
+FRONTEND_DIR = os.getenv("FRONTEND_DIR")
+if not FRONTEND_DIR:
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
 # Add a middleware to ensure that all non-API routes redirect to appropriate HTML files
 @app.middleware("http")

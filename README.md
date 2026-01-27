@@ -56,6 +56,127 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 The app will be available at `http://localhost:8000`
 
+## Docker Deployment
+
+### Quick Start with Docker
+
+The easiest way to run the entire application is using Docker:
+
+1. **Configure Environment**
+
+   Create or edit `backend/.env` file:
+   ```env
+   GOOGLE_API_KEY="your_google_api_key_here"
+   MONGODB_URL="mongodb://admin:password@mongodb:27017/?authSource=admin"
+   MONGODB_DATABASE_NAME="hidden_gym_bingo"
+   ```
+
+2. **Build and Start**
+
+   Use the provided build script:
+   ```bash
+   ./build.sh build    # Build Docker images
+   ./build.sh up       # Start all containers
+   ```
+
+   Or use docker-compose directly:
+   ```bash
+   docker-compose build
+   docker-compose up -d
+   ```
+
+3. **Access the Application**
+
+   - Application: `http://localhost:8000`
+   - Mongo Express (admin UI): `http://localhost:8081` (login: admin/admin)
+
+### Build Script Commands
+
+The `build.sh` script provides convenient commands:
+
+```bash
+./build.sh build      # Build Docker images
+./build.sh up         # Start containers
+./build.sh down       # Stop containers
+./build.sh restart    # Restart containers
+./build.sh logs       # View container logs
+./build.sh rebuild    # Rebuild from scratch
+./build.sh status     # Show container status
+./build.sh shell      # Open shell in backend container
+./build.sh clean      # Remove all containers and volumes
+```
+
+### Docker Services
+
+The `docker-compose.yml` includes:
+
+- **backend**: FastAPI application (port 8000)
+- **mongodb**: MongoDB database (port 27017)
+- **mongo-express**: Database admin UI (port 8081)
+
+All services are configured with health checks and automatic restarts.
+
+## Kubernetes Deployment (Helm)
+
+### Prerequisites
+
+- Kubernetes cluster (1.19+)
+- Helm 3.0+
+- kubectl configured to access your cluster
+- Container registry with the application image
+
+### Quick Start
+
+1. **Build and Push Docker Image**
+
+   ```bash
+   # Build and tag the image
+   ./build.sh build v1.0.0
+   
+   # Tag for your registry
+   docker tag mystery-gym-bingo-backend:v1.0.0 your-registry/mystery-gym-bingo-backend:v1.0.0
+   
+   # Push to registry
+   docker push your-registry/mystery-gym-bingo-backend:v1.0.0
+   ```
+
+2. **Install with Helm**
+
+   ```bash
+   helm install mystery-gym-bingo ./helm/mystery-gym-bingo \
+     --set backend.image.repository=your-registry/mystery-gym-bingo-backend \
+     --set backend.image.tag=v1.0.0 \
+     --set backend.secret.GOOGLE_API_KEY=your-google-api-key \
+     --set mongodb.auth.rootPassword=your-secure-password
+   ```
+
+3. **Access the Application**
+
+   ```bash
+   # Port forward to access locally
+   kubectl port-forward svc/mystery-gym-bingo-backend 8000:8000
+   ```
+
+   Then visit `http://localhost:8000`
+
+### Configuration
+
+See the [Helm Chart README](./helm/mystery-gym-bingo/README.md) for detailed configuration options, including:
+- Using external MongoDB
+- Configuring ingress
+- Production deployment recommendations
+- Scaling and resource management
+
+### Example Production Deployment
+
+```bash
+helm install mystery-gym-bingo ./helm/mystery-gym-bingo \
+  -f helm/mystery-gym-bingo/values-production.yaml \
+  --set backend.image.repository=your-registry/mystery-gym-bingo-backend \
+  --set backend.image.tag=v1.0.0 \
+  --set backend.secret.GOOGLE_API_KEY=your-google-api-key
+```
+
 ## How to Use
 
 ### Login / Registration
