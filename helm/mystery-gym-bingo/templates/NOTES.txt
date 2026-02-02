@@ -1,0 +1,55 @@
+1. Get the application URL by running these commands:
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else if contains "NodePort" .Values.backend.service.type }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "mystery-gym-bingo.fullname" . }}-backend)
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.backend.service.type }}
+     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+           You can watch the status by running 'kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "mystery-gym-bingo.fullname" . }}-backend'
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "mystery-gym-bingo.fullname" . }}-backend --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  echo http://$SERVICE_IP:{{ .Values.backend.service.port }}
+{{- else if contains "ClusterIP" .Values.backend.service.type }}
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "mystery-gym-bingo.name" . }},app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=backend" -o jsonpath="{.items[0].metadata.name}")
+  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+  echo "Visit http://127.0.0.1:8080 to use your application"
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+{{- end }}
+
+2. MongoDB is available at:
+   Service: {{ include "mystery-gym-bingo.fullname" . }}-mongodb:27017
+   {{- if .Values.mongodb.enabled }}
+   Username: {{ .Values.mongodb.auth.rootUsername }}
+   Password: {{ .Values.mongodb.auth.rootPassword }}
+   {{- end }}
+
+{{- if .Values.mongoExpress.enabled }}
+3. Mongo Express (Admin UI) is available at:
+   {{- if contains "NodePort" .Values.mongoExpress.service.type }}
+   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "mystery-gym-bingo.fullname" . }}-mongo-express)
+   export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+   echo http://$NODE_IP:$NODE_PORT
+   Username: {{ .Values.mongoExpress.auth.username }}
+   Password: {{ .Values.mongoExpress.auth.password }}
+   {{- else if contains "LoadBalancer" .Values.mongoExpress.service.type }}
+   NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+   export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "mystery-gym-bingo.fullname" . }}-mongo-express --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+   echo http://$SERVICE_IP:{{ .Values.mongoExpress.service.port }}
+   Username: {{ .Values.mongoExpress.auth.username }}
+   Password: {{ .Values.mongoExpress.auth.password }}
+   {{- else }}
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "mystery-gym-bingo.fullname" . }}-mongo-express 8081:{{ .Values.mongoExpress.service.port }}
+   Username: {{ .Values.mongoExpress.auth.username }}
+   Password: {{ .Values.mongoExpress.auth.password }}
+   {{- end }}
+{{- end }}
+
+{{- if not .Values.backend.secret.GOOGLE_API_KEY }}
+⚠️  WARNING: GOOGLE_API_KEY is not set. The application will not work without it.
+   Set it using: helm upgrade --set backend.secret.GOOGLE_API_KEY=<your-key> {{ .Release.Name }} .
+{{- end }}

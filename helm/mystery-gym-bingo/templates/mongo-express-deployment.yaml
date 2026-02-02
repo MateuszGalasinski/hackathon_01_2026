@@ -1,0 +1,60 @@
+{{- if .Values.mongoExpress.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mystery-gym-bingo.fullname" . }}-mongo-express
+  labels:
+    {{- include "mystery-gym-bingo.mongoExpress.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "mystery-gym-bingo.mongoExpress.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mystery-gym-bingo.mongoExpress.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: mongo-express
+        image: "{{ .Values.global.imageRegistry }}{{ .Values.mongoExpress.image.repository }}:{{ .Values.mongoExpress.image.tag }}"
+        imagePullPolicy: {{ .Values.mongoExpress.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8081
+          protocol: TCP
+        env:
+        - name: ME_CONFIG_MONGODB_ADMINUSERNAME
+          value: {{ .Values.mongodb.auth.rootUsername | quote }}
+        - name: ME_CONFIG_MONGODB_ADMINPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "mystery-gym-bingo.fullname" . }}-mongodb-secret
+              key: mongodb-root-password
+        - name: ME_CONFIG_MONGODB_URL
+          value: mongodb://{{ .Values.mongodb.auth.rootUsername }}:{{ .Values.mongodb.auth.rootPassword }}@{{ include "mystery-gym-bingo.fullname" . }}-mongodb:27017/
+        - name: ME_CONFIG_BASICAUTH_USERNAME
+          value: {{ .Values.mongoExpress.auth.username | quote }}
+        - name: ME_CONFIG_BASICAUTH_PASSWORD
+          value: {{ .Values.mongoExpress.auth.password | quote }}
+        livenessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        resources:
+          {{- toYaml .Values.mongoExpress.resources | nindent 10 }}
+{{- end }}
